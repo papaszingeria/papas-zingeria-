@@ -14,10 +14,11 @@ document.addEventListener("click",unlock,true);
 $("test").onclick=async()=>{unlock();beep();if(!window.Notification)return;if(await Notification.requestPermission()==="granted")notify();else $("err").textContent="Notification blocked hai. Chrome ki site settings mein Allow karein."};
 navigator.serviceWorker?.register("sw.js");
 function notify(){if(window.Notification?.permission!=="granted")return;navigator.serviceWorker.ready.then(r=>r.showNotification("Papa’s Zingeria: Naya order!",{body:"Kitchen screen check karein",tag:"order",renotify:true,vibrate:[300,150,300]}))}
-function beep(){if(!ac)return;ac.resume();for(let i=0;i<3;i++){const o=ac.createOscillator();o.type="square";o.frequency.value=880;o.connect(ac.destination);o.start(ac.currentTime+i*.4);o.stop(ac.currentTime+i*.4+.25)}}
+let level=0,tick=0;
+function beep(v=1){if(!ac)return;ac.resume();const g=ac.createGain();g.gain.value=v;g.connect(ac.destination);for(let i=0;i<3;i++){const o=ac.createOscillator();o.type="square";o.frequency.value=880;o.connect(g);o.start(ac.currentTime+i*.4);o.stop(ac.currentTime+i*.4+.25)}}
 auth.onAuthStateChanged(u=>{$("app").hidden=!u;$("login").hidden=!!u;if(u)$("err").textContent="";stop.forEach(f=>f());stop=[];first=true;if(!u)return;
 const d=new Date();if(d.getHours()<15)d.setDate(d.getDate()-1);d.setHours(15,0,0,0);
-stop=[db.collection("orders").where("at",">=",d).orderBy("at").onSnapshot(s=>{if(!first&&s.docChanges().some(c=>c.type=="added")){beep();notify()}first=false;orders=s.docs.map(x=>({id:x.id,...x.data()}));draw()},fail),
+stop=[db.collection("orders").where("at",">=",d).orderBy("at").onSnapshot(s=>{if(!first&&s.docChanges().some(c=>c.type=="added")){level=0;beep(.1);notify()}first=false;orders=s.docs.map(x=>({id:x.id,...x.data()}));draw()},fail),
 db.doc("menu/live").onSnapshot(s=>{live=s.data()||{};draw()},fail)]});
 const NEXT={new:["preparing","Accept, banana shuru"],preparing:["ready","Ready"],ready:["completed","Completed"]};
 function draw(){
@@ -27,12 +28,13 @@ if(view=="m"){if($("view").contains(document.activeElement)&&document.activeElem
 $("view").innerHTML=all.map((x,i)=>{const e=live[x.n]||{};return`<div class="c">${esc(x.n)}<br><input type="number" id="p${i}" value="${e.p??x.p}"><button data-save="${i}">Price save</button><button data-off="${i}">${e.off?"Sold out hai, chalu karein":"Sold out karein"}</button></div>`}).join("");return}
 $("view").innerHTML=orders.filter(o=>NEXT[o.status]).map(o=>{
 const real=o.items.reduce((a,l)=>{const x=all.find(x=>x.n==l.n);return a+(x?(live[l.n]?.p??x.p)*l.q:NaN)},0);
-return`<div class="c"><b>#${o.id.slice(0,6).toUpperCase()} (${esc(o.status)})</b> ${o.at?Math.floor((Date.now()-o.at.toMillis())/60000):0} min<br>${o.items.map(l=>`<b>${esc(l.q)} x ${esc(l.n)}</b>`).join("<br>")}<br>${esc(o.note)}<br>${esc(o.type)}: ${esc(o.name)}, ${esc(o.phone)} ${esc(o.addr)}<br>Rs. ${esc(o.total)}${real!==o.total?` ⚠️ Menu ke hisaab se Rs. ${real}, check karein`:""}<br><button data-id="${o.id}" data-s="${NEXT[o.status][0]}">${NEXT[o.status][1]}</button>${o.status=="new"?`<button data-id="${o.id}" data-s="rejected">Reject</button>`:""}</div>`}).join("")||"<p>Koi pending order nahi.</p>"}
+return`<div class="c"><b>#${o.id.slice(0,6).toUpperCase()} (${esc(o.status)})</b> ${o.at?Math.max(0,Math.floor((Date.now()-o.at.toMillis())/60000)):0} min<br>${o.items.map(l=>`<b>${esc(l.q)} x ${esc(l.n)}</b>`).join("<br>")}<br>${esc(o.note)}<br>${esc(o.type)}: ${esc(o.name)}, ${esc(o.phone)} ${esc(o.addr)}<br>Rs. ${esc(o.total)}${real!==o.total?` ⚠️ Menu ke hisaab se Rs. ${real}, check karein`:""}<br><button data-id="${o.id}" data-s="${NEXT[o.status][0]}">${NEXT[o.status][1]}</button>${o.status=="new"?`<button data-id="${o.id}" data-s="rejected">Reject</button>`:""}</div>`}).join("")||"<p>Koi pending order nahi.</p>"}
 const save=(x,v)=>db.doc("menu/live").set({[x.n]:v},{merge:true}).catch(fail);
 document.addEventListener("click",e=>{const d=e.target.dataset;
 if(d.v){view=d.v;document.activeElement.blur();draw()}
 if(d.s)db.doc("orders/"+d.id).update({status:d.s}).catch(fail);
 if(d.save){const p=+$("p"+d.save).value,x=all[d.save];if(p>0&&confirm(`${x.n}: Rs. ${p} save karein?`))save(x,{p})}
 if(d.off){const x=all[d.off];save(x,{off:!live[x.n]?.off})}});
+setInterval(()=>{if(!auth.currentUser||!orders.some(o=>o.status=="new")){level=tick=0;return}level=Math.min(1,level+.1);beep(level);if(++tick%5==0)notify()},3000);
 setInterval(()=>{if(view=="k"&&auth.currentUser)draw()},60000);
 </script>
