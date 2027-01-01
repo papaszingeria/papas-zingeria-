@@ -25,6 +25,7 @@ input,textarea,select{width:100%;margin:5px 0;padding:11px;font:inherit;border:0
 #send{width:100%;padding:14px;font-size:17px}#msg a{color:#ffc814}
 #bar{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:#0b0503;border-top:4px solid #c8141c;z-index:6}
 #total{color:#ffc814;font-size:20px;display:block}#bar button{border-radius:99px;font-size:18px;padding:14px 26px}
+.r.hi{outline:4px solid #d8121b;box-shadow:0 0 18px #ffc814}
 </style>
 <header><button id="menu" data-h="cats" aria-label="Menu">☰</button><img id="logo" alt="Papa’s Zingeria"><button id="cartbtn" data-go aria-label="Cart">🛒<span id="count">0</span></button></header>
 <div id="drop" hidden></div><div id="page" hidden></div>
@@ -36,26 +37,27 @@ input,textarea,select{width:100%;margin:5px 0;padding:11px;font:inherit;border:0
 <p id="pay"></p><button id="send">Place Order</button><p id="msg" role="alert"></p></section>
 <p>Taste Good Feel Good. Open daily 4 PM to 5 AM.<br>R1/174 Foodpanda House, North Karachi, Sector 5D, Eidgah Ground<br>0313-2748260</p></main>
 <div id="bar"><div>🛒 Your Order<b id="total"></b></div><button data-go>🍴 Order Now →</button></div>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="images.js"></script><script src="menu.js?v=3"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="images.js"></script><script src="menu.js?v=4"></script>
 <script>
 const $=i=>document.getElementById(i),C={};
 const items=ITEMS;
 const all=Object.values(items).flat();
-let cat="Deals",liveData={};
+let cat="Deals",liveData={},chosen=false;
+const PHOTOS={};
 const desc=x=>x.d?`<small style="display:block;font-weight:500;opacity:.8">${x.d.replace(/[&<>]/g,c=>`&#${c.charCodeAt(0)};`)}</small>`:"";
 const esc=t=>String(t).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
 const FREE=()=>Date.now()>=Date.parse("2027-01-01T00:00:00+05:00")&&Date.now()<Date.parse("2027-01-04T05:00:00+05:00");
-const pic=x=>{const d=x.k.match(/^Deal ([123]):/);if(d&&x.n==x.k)return IMG["d"+d[1]];const c=Object.keys(ITEMS).find(k=>ITEMS[k].includes(x));return IMG[c]||IMG.Burgeriya};
-const row=x=>{const i=all.indexOf(x),q=C[i]||0,n=esc(x.n).replace(/^(Deal \d+): /,"<em>$1</em><br>");return`<div class="r"><span>${n}${desc(x)}</span><img src="${pic(x)}" alt="">${x.off?"<b>Sold out</b>":`<div class="q"><b>Rs. ${x.p}</b>${q?`<button data-i="${i}" data-d="-1" aria-label="Remove one">−</button><i>${q}</i>`:""}<button data-i="${i}" data-d="1" aria-label="Add">+</button></div>`}</div>`};
+const pic=x=>{if(PHOTOS[photoId(x.k)])return esc(PHOTOS[photoId(x.k)]);const d=x.k.match(/^Deal ([123]):/);if(d&&x.n==x.k)return IMG["d"+d[1]];const c=Object.keys(ITEMS).find(k=>ITEMS[k].includes(x));return IMG[c]||IMG.Burgeriya};
+const row=x=>{const i=all.indexOf(x),q=C[i]||0,n=esc(x.n).replace(/^(Deal \d+): /,"<em>$1</em><br>");return`<div class="r" data-x="${i}"><span>${n}${desc(x)}</span><img src="${pic(x)}" alt="">${x.off?"<b>Sold out</b>":`<div class="q"><b>Rs. ${x.p}</b>${q?`<button data-i="${i}" data-d="-1" aria-label="Remove one">−</button><i>${q}</i>`:""}<button data-i="${i}" data-d="1" aria-label="Add">+</button></div>`}</div>`};
 function draw(){
-const cats=Object.keys(ITEMS).filter(k=>ITEMS[k].some(x=>!x.hide));if(!cats.includes(cat))cat=cats[0]||"";
+const cats=catList().filter(k=>ITEMS[k].some(x=>!x.hide));if(!chosen||!cats.includes(cat))cat=cats[0]||"";
 $("nav").innerHTML=cats.map(k=>`<button data-c="${k}" class="${k==cat?"on":""}"><img src="${IMG[k]||IMG.Burgeriya}" alt="">${k}</button>`).join("");
 $("head").textContent=cat=="Deals"?"Special Deals":cat;$("list").innerHTML=(items[cat]||[]).filter(x=>!x.hide).map(row).join("");
 const picked=all.filter((x,i)=>C[i]);const t=picked.reduce((s,x)=>s+x.p*C[all.indexOf(x)],0);
 $("items").innerHTML=picked.map(row).join("")||"<p>Your cart is empty. Tap + to add items.</p>";
 $("total").textContent=`Rs. ${t}`;$("count").textContent=picked.reduce((s,x)=>s+C[all.indexOf(x)],0);
 $("pay").textContent=`Cash payment. ${FREE()&&$("type").selectedIndex==0?"Free delivery on website orders.":"Any delivery charges are confirmed on WhatsApp."}`;return{picked,t}}
-document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;const d=t.dataset;if("go" in d)$("cart").scrollIntoView();if(d.c){cat=d.c;const s=$("nav").scrollLeft;draw();$("nav").scrollLeft=s}if(d.i){C[d.i]=Math.max(0,(C[d.i]||0)+ +d.d);const s=$("nav").scrollLeft;draw();$("nav").scrollLeft=s}});
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;const d=t.dataset;if("go" in d)$("cart").scrollIntoView();if(d.c){cat=d.c;chosen=true;const s=$("nav").scrollLeft;draw();$("nav").scrollLeft=s}if(d.i){C[d.i]=Math.max(0,(C[d.i]||0)+ +d.d);const s=$("nav").scrollLeft;draw();$("nav").scrollLeft=s}});
 $("type").onchange=()=>draw();
 $("send").onclick=()=>{const{picked,t}=draw(),v=i=>$(i).value.trim(),del=$("type").selectedIndex==0;
 if(!picked.length||!v("name")||!v("phone")||(del&&!v("addr"))){$("msg").textContent="Please add an item, your name, mobile number and, for delivery, your address.";return}
@@ -71,6 +73,8 @@ $("msg").innerHTML=`Order #${id} received. <a href="https://wa.me/923132748260?t
 }).catch(()=>{$("msg").textContent="Order not sent. Try again or WhatsApp 0313-2748260."}).finally(()=>{$("send").disabled=false})};
 /*m*/db.doc("menu/live").onSnapshot(d=>{const o=d.data()||{};liveData=o;sync(o,all);all.forEach((x,i)=>{const e=o[x.k]||{};x.base??=x.p;x.p=e.p??x.base;x.off=!!e.off;x.d=e.d||"";x.hide=!!e.hide;if(x.off||x.hide)delete C[i]});draw()});
 draw();
+function goDish(k){const d=all.find(x=>x.k==k);if(!d||d.hide)return;cat=Object.keys(ITEMS).find(c=>ITEMS[c].includes(d));chosen=true;$("drop").hidden=$("page").hidden=true;draw();
+const el=$("list").querySelector(`[data-x="${all.indexOf(d)}"]`);if(!el)return;el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.add("hi");setTimeout(()=>el.classList.remove("hi"),3000)}
 
 const pages={
 career:`<h2>Career</h2><p>Want to join our team? Send your name, role and experience on WhatsApp.</p><p><a href="https://wa.me/923132748260?text=${encodeURIComponent("Hello, I would like to apply for a job.")}">Apply on WhatsApp</a></p>`,
@@ -81,14 +85,14 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-h],[data-m
 if(h=="apply"){const v=i=>$(i).value.trim();if(!v("rn")||!v("rp")||!v("ra")){$("rm").textContent="Please enter your name, number and area.";return}
 location.href="https://wa.me/923132748260?text="+encodeURIComponent(["Rider Registration",v("rn"),v("rp"),v("ra"),$("rb").value].join("\n"));return}
 if(h=="cats"){const open=$("drop").hidden;$("page").hidden=true;$("drop").hidden=!open;
-const cats=[...new Set([...Object.keys(ITEMS),...(Object.keys(ITEMS).some(k=>/^kids/i.test(k))?[]:[extra])])].filter(k=>{const g=liveData["cat:"+k];return ITEMS[k]?.some(x=>!x.hide)||(g?!g.gone:!ITEMS[k]?.length)});
+const cats=[...new Set([...catList(),...(Object.keys(ITEMS).some(k=>/^kids/i.test(k))?[]:[extra])])].filter(k=>{const g=liveData["cat:"+k];return ITEMS[k]?.some(x=>!x.hide)||(g?!g.gone:!ITEMS[k]?.length)});
 $("drop").innerHTML=`<div><button data-h="home">Home</button><button data-h="dishes">Dishes ▸</button><button data-h="career">Career</button><button data-h="about">About Us</button><button data-h="rider">Papa’s Riders</button></div><div id="sub" hidden>${cats.map(k=>`<button data-m="${k}">${k}</button>`).join("")}</div>`;return}
 if(h=="dishes"){$("sub").hidden=!$("sub").hidden;return}
-if(h=="home"){$("drop").hidden=$("page").hidden=true;cat="Deals";draw();scrollTo({top:0,behavior:"smooth"});return}
+if(h=="home"){$("drop").hidden=$("page").hidden=true;chosen=false;draw();scrollTo({top:0,behavior:"smooth"});return}
 $("drop").hidden=true;
 if(h){$("page").innerHTML=pages[h];$("page").hidden=false;return}
 $("page").hidden=true;
 if(!ITEMS[m]?.some(x=>!x.hide)){$("page").innerHTML=`<h2>${m}</h2><p>Coming soon.</p>`;$("page").hidden=false;return}
-cat=m;draw();$("head").scrollIntoView({block:"center"})});
+cat=m;chosen=true;draw();$("head").scrollIntoView({block:"center"})});
 </script>
-<script src="banner.js?v=3"></script>
+<script src="banner.js?v=4"></script>

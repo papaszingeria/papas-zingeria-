@@ -13,5 +13,8 @@ const ITEMS={};for(const k in M)ITEMS[k]=M[k].split("|").map((t,i)=>{const c=t.l
 firebase.initializeApp({apiKey:"AIzaSyDo_wS5D9maMKFRFzrhsPBx9pZxSG0wJ6c",authDomain:"papas-zingeria.firebaseapp.com",projectId:"papas-zingeria",storageBucket:"papas-zingeria.firebasestorage.app",messagingSenderId:"932642830975",appId:"1:932642830975:web:b91de63127e0649dbe5d4a"});
 const db=firebase.firestore();
 db.settings({experimentalForceLongPolling:true,merge:true});
-function sync(live,all){for(const n in live){const e=live[n];if(e.newcat)ITEMS[e.newcat]??=[];if(e.cat&&!all.some(x=>x.k==n)){const x={n,k:n,p:e.p};(ITEMS[e.cat]??=[]).push(x);all.push(x)}}
+let ORDER=[];
+const catList=()=>{const r=k=>{const i=ORDER.indexOf(k);return i<0?1e9:i};return Object.keys(ITEMS).sort((a,b)=>r(a)-r(b))};
+const photoId=k=>"p_"+encodeURIComponent(k);
+function sync(live,all){ORDER=live._order?.cats||[];for(const n in live){const e=live[n];if(e.newcat)ITEMS[e.newcat]??=[];if(e.cat&&!all.some(x=>x.k==n)){const x={n,k:n,p:e.p};(ITEMS[e.cat]??=[]).push(x);all.push(x)}}
 for(const x of all)x.n=live[x.k]?.name||x.k}
