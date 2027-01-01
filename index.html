@@ -66,7 +66,7 @@ let cat="Deals";
 const row=x=>{const i=all.indexOf(x),q=C[i]||0;if(x.off)return`<div class="r"><span>${x.n}</span><i>Sold out</i></div>`;return`<div class="r"><span>${x.n.replace(/^(Deal \d+): /,"<em>$1</em>")}</span><b>Rs. ${x.p}</b>${q?`<button data-i="${i}" data-d="-1" aria-label="Kam karein">−</button><b>${q}</b>`:""}<button data-i="${i}" data-d="1" aria-label="Add">+</button></div>`};
 function draw(){
 $("nav").innerHTML=Object.keys(M).map(k=>`<button data-c="${k}" class="${k==cat?"on":""}">${k}</button>`).join("");
-$("head").textContent=cat;$("list").innerHTML=items[cat].map(row).join("");
+$("head").textContent=cat;$("list").innerHTML=items[cat].filter(x=>!x.hide).map(row).join("");
 const picked=all.filter((x,i)=>C[i]);const t=picked.reduce((s,x)=>s+x.p*C[all.indexOf(x)],0);
 $("items").innerHTML=picked.map(row).join("")||"<p>Cart khali hai. + daba kar item add karein.</p>";
 $("total").textContent=`Order dekhein: Rs. ${t}`;return{picked,t}}
@@ -81,6 +81,6 @@ ref.set({items:picked.map(x=>({n:x.n,q:C[all.indexOf(x)],p:x.p})),total:t,type:$
 const id=ref.id.slice(0,6).toUpperCase();for(const k in C)delete C[k];draw();
 $("msg").innerHTML=`Order #${id} mil gaya. <a href="https://wa.me/923132748260?text=${encodeURIComponent("Order #"+id+"\n"+text)}">WhatsApp par bhi bhejein</a>`;
 }).catch(()=>{$("msg").textContent="Order nahi gaya. Dobara koshish karein ya 0313-2748260 par WhatsApp karein."}).finally(()=>{$("send").disabled=false})};
-db.doc("menu/live").onSnapshot(d=>{const o=d.data()||{};all.forEach((x,i)=>{const e=o[x.n]||{};x.base??=x.p;x.p=e.p??x.base;x.off=!!e.off;if(x.off)delete C[i]});draw()});
+db.doc("menu/live").onSnapshot(d=>{const o=d.data()||{};sync(o,all);all.forEach((x,i)=>{const e=o[x.n]||{};x.base??=x.p;x.p=e.p??x.base;x.off=!!e.off;x.hide=!!e.hide;if(x.off||x.hide)delete C[i]});draw()});
 draw();
 </script>
