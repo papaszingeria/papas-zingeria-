@@ -25,24 +25,35 @@ function draw(){
 const done=orders.filter(o=>o.status=="completed");
 $("sum").textContent=`Aaj: ${orders.length} orders, ${done.length} completed, sales Rs. ${done.reduce((a,o)=>a+o.total,0)}`;
 if(view=="m"){if($("view").contains(document.activeElement)&&/INPUT|SELECT/.test(document.activeElement.tagName))return;
+const keep=["nk","nc","nn","np","nd","rc"].map(i=>[i,$(i)?.value]);
 const on=x=>showHidden||!live[x.n]?.hide;
-const cats=Object.keys(ITEMS).filter(k=>showHidden||(ITEMS[k].length?ITEMS[k].some(on):!live["cat:"+k]?.gone));
+const cats=Object.keys(ITEMS).filter(k=>{const g=live["cat:"+k];return showHidden||ITEMS[k].some(on)||(g?!g.gone:!ITEMS[k].length)});
 if(!cats.includes(mcat))mcat=cats[0]||"Deals";
-$("view").innerHTML=`<div class="c"><b>Naya product</b><br><select id="nc">${cats.map(k=>`<option ${k==mcat?"selected":""}>${esc(k)}</option>`).join("")}</select><input id="nk" placeholder="Ya nayi category ka naam" maxlength="40"><br><input id="nn" placeholder="Naam" maxlength="80"><input id="np" type="number" placeholder="Price"><button data-add="1">Add karein</button></div><div>${cats.map(k=>`<button data-c="${esc(k)}" style="${k==mcat?"background:#e8431f;color:#fff":""}">${esc(k)} (${ITEMS[k].filter(on).length})</button>`).join("")}</div><h3>${esc(mcat)}</h3><button data-h="1">${showHidden?"Removed chhupayein":"Removed items dikhayein"}</button>${ITEMS[mcat]?.length===0?`<button data-gone="1">Ye khaali category hatayein</button>`:""}`+(ITEMS[mcat]||[]).filter(on).map(x=>{const i=all.indexOf(x),e=live[x.n]||{};return`<div class="c">${esc(x.n)}<br><input type="number" id="p${i}" value="${e.p??x.p}"><button data-save="${i}">Price save</button><button data-off="${i}">${e.off?"Sold out hai, chalu karein":"Sold out karein"}</button><button data-del="${i}">${e.hide?"Hataya hua hai, wapas lagayein":"Remove"}</button></div>`}).join("");return}
+const opts=cats.map(k=>`<option ${k==mcat?"selected":""}>${esc(k)}</option>`).join("");
+$("view").innerHTML=`<div class="c"><b>1. Category</b><br><input id="nk" placeholder="Nayi category ka naam" maxlength="40"><button data-newcat="1">Category add karein</button><br><select id="rc">${opts}</select><button data-delcat="1">Category hatayein</button></div>
+<div class="c"><b>2. Naya product</b><br><select id="nc">${opts}</select><br><input id="nn" placeholder="Item ka naam" maxlength="80"><input id="np" type="number" placeholder="Price"><br><input id="nd" placeholder="Description (zaroori nahi)" maxlength="200"><button data-add="1">Product save karein</button></div>
+<div>${cats.map(k=>`<button data-c="${esc(k)}" style="${k==mcat?"background:#e8431f;color:#fff":""}">${esc(k)} (${ITEMS[k].filter(on).length})</button>`).join("")}</div><h3>${esc(mcat)}</h3><button data-h="1">${showHidden?"Removed chhupayein":"Removed items dikhayein"}</button>`+(ITEMS[mcat]||[]).filter(on).map(x=>{const i=all.indexOf(x),e=live[x.n]||{};return`<div class="c">${esc(x.n)}<br><input type="number" id="p${i}" value="${e.p??x.p}"><input id="d${i}" placeholder="Description (zaroori nahi)" maxlength="200" value="${esc(e.d)}"><br><button data-save="${i}">Save</button><button data-off="${i}">${e.off?"Sold out hai, chalu karein":"Sold out karein"}</button><button data-del="${i}">${e.hide?"Wapas lagayein":"Remove"}</button></div>`}).join("");
+keep.forEach(([i,v])=>{if(v&&$(i))$(i).value=v});return}
 $("view").innerHTML=orders.filter(o=>NEXT[o.status]).map(o=>{
 const real=o.items.reduce((a,l)=>{const x=all.find(x=>x.n==l.n);return a+(x?(live[l.n]?.p??x.p)*l.q:NaN)},0);
 return`<div class="c"><b>#${o.id.slice(0,6).toUpperCase()} (${esc(o.status)})</b> ${o.at?Math.max(0,Math.floor((Date.now()-o.at.toMillis())/60000)):0} min<br>${o.items.map(l=>`<b>${esc(l.q)} x ${esc(l.n)}</b>`).join("<br>")}<br>${esc(o.note)}<br>${esc(o.type)}: ${esc(o.name)}, ${esc(o.phone)} ${esc(o.addr)}<br>Rs. ${esc(o.total)}${real!==o.total?` ⚠️ Menu ke hisaab se Rs. ${real}, check karein`:""}<br><button data-id="${o.id}" data-s="${NEXT[o.status][0]}">${NEXT[o.status][1]}</button>${o.status=="new"?`<button data-id="${o.id}" data-s="rejected">Reject</button>`:""}</div>`}).join("")||"<p>Koi pending order nahi.</p>"}
-const save=(x,v)=>db.doc("menu/live").set({[x.n]:v},{merge:true}).catch(fail);
+const write=o=>db.doc("menu/live").set(o,{merge:true}).catch(fail),save=(x,v)=>write({[x.n]:v});
+const clean=i=>$(i).value.replace(/[<>"]/g,"").trim(),findCat=n=>Object.keys(ITEMS).find(k=>k.toLowerCase()==n.toLowerCase());
 document.addEventListener("click",e=>{const d=e.target.dataset;
 if(d.v){view=d.v;document.activeElement.blur();draw()}
 if(d.s)db.doc("orders/"+d.id).update({status:d.s}).catch(fail);
-if(d.save){const p=+$("p"+d.save).value,x=all[d.save];if(p>0&&confirm(`${x.n}: Rs. ${p} save karein?`))save(x,{p})}
-if(d.c){mcat=d.c;document.activeElement.blur();draw()}
-if(d.h){showHidden=!showHidden;document.activeElement.blur();draw()}
-if(d.gone&&confirm(`${mcat} category hatayein?`)){document.activeElement.blur();save({n:"cat:"+mcat},{gone:true})}
-if(d.add){const n=$("nn").value.replace(/[<>]/g,"").trim(),p=+$("np").value,typed=$("nk").value.replace(/[<>"]/g,"").trim(),cat=typed?(Object.keys(ITEMS).find(k=>k.toLowerCase()==typed.toLowerCase())||typed):$("nc").value;
-if(typed&&!n&&!p){save({n:"cat:"+cat},{newcat:cat,gone:false});mcat=cat;$("nk").value="";draw();alert(`${cat} category ban gayi. Ab is mein item add karein.`)}else if(!n||!(p>0))alert("Naam aur price likhein.");else if(all.some(x=>x.n.toLowerCase()==n.toLowerCase()))alert("Is naam ka product pehle se hai.");else{save({n},{p,cat,hide:false});$("nk").value=$("nn").value=$("np").value="";mcat=cat;draw();alert(`${n} add ho gaya: ${cat}`)}}
-if(d.del){const x=all[d.del],hide=!live[x.n]?.hide;if(!hide||confirm(`${x.n} ko menu se hatayein?`))save(x,{hide})}
+if(d.c||d.h||d.newcat||d.delcat||d.add||d.del||d.save)document.activeElement.blur();
+if(d.c){mcat=d.c;draw()}
+if(d.h){showHidden=!showHidden;draw()}
+if(d.newcat){const t=clean("nk");if(!t)return alert("Category ka naam likhein.");const cat=findCat(t)||t;mcat=cat;write({["cat:"+cat]:{newcat:cat,gone:false}});$("nk").value="";draw();$("nc").value=cat;alert(`${cat} category save ho gayi.`)}
+if(d.delcat){const cat=$("rc").value;if(!confirm(`${cat} category aur is ke sare items hatayein?`))return;const o={["cat:"+cat]:{newcat:cat,gone:true}};ITEMS[cat].forEach(x=>o[x.n]={hide:true});write(o);draw()}
+if(d.add){const cat=$("nc").value,n=clean("nn"),p=+$("np").value,desc=$("nd").value.trim();
+if(!cat||!n||!(p>0))return alert("Category, item ka naam aur price zaroori hain.");
+if(all.some(x=>x.n.toLowerCase()==n.toLowerCase()))return alert("Is naam ka product pehle se hai. Hataya hua ho to Removed items se wapas lagayein.");
+mcat=cat;save({n},{p,cat,d:desc,hide:false});$("nn").value=$("np").value=$("nd").value="";draw();alert(`${n} live ho gaya: ${cat}`)}
+if(d.del){const x=all[d.del],hide=!live[x.n]?.hide;if(hide&&!confirm(`${x.n} ko menu se hatayein?`))return;const o={[x.n]:{hide}};
+if(hide&&ITEMS[mcat].filter(y=>!live[y.n]?.hide).length==1)o["cat:"+mcat]={newcat:mcat,gone:true};write(o)}
+if(d.save){const p=+$("p"+d.save).value,x=all[d.save],desc=$("d"+d.save).value.trim();if(p>0&&confirm(`${x.n}: Rs. ${p} save karein?`))save(x,{p,d:desc})}
 if(d.off){const x=all[d.off];save(x,{off:!live[x.n]?.off})}});
 setInterval(()=>{if(!auth.currentUser||!orders.some(o=>o.status=="new")){level=tick=0;return}level=Math.min(1,level+.1);beep(level);if(++tick%5==0)notify()},3000);
 setInterval(()=>{if(view=="k"&&auth.currentUser)draw()},60000);
