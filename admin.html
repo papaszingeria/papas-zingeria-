@@ -1,0 +1,33 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Papa’s Zingeria Admin</title>
+<style>body{margin:0;padding:10px;font:16px sans-serif;background:#1d0b17;color:#fff3e6}button,input{font:inherit;padding:10px;margin:3px;border-radius:8px;border:0}button{background:#ffb627;font-weight:bold}.c{background:#34152a;border-left:6px solid #e8431f;border-radius:10px;padding:10px;margin:8px 0}input[type=number]{width:90px}[hidden]{display:none}</style>
+<h2>Papa’s Zingeria</h2><form id="login"><input id="em" type="email" placeholder="Email" required><input id="pw" type="password" placeholder="Password" required><button>Login</button></form><p id="err"></p>
+<div id="app" hidden><button data-v="k">Kitchen</button><button data-v="m">Menu</button><button id="out">Logout</button><p id="sum"></p><div id="view"></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="menu.js"></script><script>
+const $=i=>document.getElementById(i),auth=firebase.auth(),all=Object.values(ITEMS).flat();
+const esc=t=>String(t??"").replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
+let orders=[],live={},view="k",ac,stop=[],first=true;
+const fail=e=>$("err").textContent="Error: "+e.message;
+$("login").onsubmit=e=>{e.preventDefault();ac=new AudioContext();auth.signInWithEmailAndPassword($("em").value,$("pw").value).catch(fail)};
+$("out").onclick=()=>auth.signOut();
+function beep(){if(!ac)return;ac.resume();for(let i=0;i<3;i++){const o=ac.createOscillator();o.frequency.value=880;o.connect(ac.destination);o.start(ac.currentTime+i*.4);o.stop(ac.currentTime+i*.4+.25)}}
+auth.onAuthStateChanged(u=>{$("app").hidden=!u;$("login").hidden=!!u;stop.forEach(f=>f());stop=[];first=true;if(!u)return;
+const d=new Date();if(d.getHours()<15)d.setDate(d.getDate()-1);d.setHours(15,0,0,0);
+stop=[db.collection("orders").where("at",">=",d).orderBy("at").onSnapshot(s=>{if(!first&&s.docChanges().some(c=>c.type=="added"))beep();first=false;orders=s.docs.map(x=>({id:x.id,...x.data()}));draw()},fail),
+db.doc("menu/live").onSnapshot(s=>{live=s.data()||{};draw()},fail)]});
+const NEXT={new:["preparing","Accept, banana shuru"],preparing:["ready","Ready"],ready:["completed","Completed"]};
+function draw(){
+const done=orders.filter(o=>o.status=="completed");
+$("sum").textContent=`Aaj: ${orders.length} orders, ${done.length} completed, sales Rs. ${done.reduce((a,o)=>a+o.total,0)}`;
+if(view=="m"){if($("view").contains(document.activeElement)&&document.activeElement.tagName=="INPUT")return;
+$("view").innerHTML=all.map((x,i)=>{const e=live[x.n]||{};return`<div class="c">${esc(x.n)}<br><input type="number" id="p${i}" value="${e.p??x.p}"><button data-save="${i}">Price save</button><button data-off="${i}">${e.off?"Sold out hai, chalu karein":"Sold out karein"}</button></div>`}).join("");return}
+$("view").innerHTML=orders.filter(o=>NEXT[o.status]).map(o=>{
+const real=o.items.reduce((a,l)=>{const x=all.find(x=>x.n==l.n);return a+(x?(live[l.n]?.p??x.p)*l.q:NaN)},0);
+return`<div class="c"><b>#${o.id.slice(0,6).toUpperCase()} (${esc(o.status)})</b> ${o.at?Math.floor((Date.now()-o.at.toMillis())/60000):0} min<br>${o.items.map(l=>`<b>${esc(l.q)} x ${esc(l.n)}</b>`).join("<br>")}<br>${esc(o.note)}<br>${esc(o.type)}: ${esc(o.name)}, ${esc(o.phone)} ${esc(o.addr)}<br>Rs. ${esc(o.total)}${real!==o.total?` ⚠️ Menu ke hisaab se Rs. ${real}, check karein`:""}<br><button data-id="${o.id}" data-s="${NEXT[o.status][0]}">${NEXT[o.status][1]}</button>${o.status=="new"?`<button data-id="${o.id}" data-s="rejected">Reject</button>`:""}</div>`}).join("")||"<p>Koi pending order nahi.</p>"}
+const save=(x,v)=>db.doc("menu/live").set({[x.n]:v},{merge:true}).catch(fail);
+document.addEventListener("click",e=>{const d=e.target.dataset;
+if(d.v){view=d.v;document.activeElement.blur();draw()}
+if(d.s)db.doc("orders/"+d.id).update({status:d.s}).catch(fail);
+if(d.save){const p=+$("p"+d.save).value,x=all[d.save];if(p>0&&confirm(`${x.n}: Rs. ${p} save karein?`))save(x,{p})}
+if(d.off){const x=all[d.off];save(x,{off:!live[x.n]?.off})}});
+setInterval(()=>{if(view=="k"&&auth.currentUser)draw()},60000);
+</script>
