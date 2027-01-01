@@ -66,7 +66,7 @@ h2{background:var(--deep);color:#ffcf4a;box-shadow:none;transform:none;border-ra
 <button id="send" class="on">Order bhejein</button><p id="msg" role="alert"></p></section>
 <p>R1/174 Foodpanda House, North Karachi, Sector 5D, Eidgah Ground<br>0313-2748260</p></main>
 <div id="bar"><button onclick="document.getElementById('cart').scrollIntoView()" id="total"></button></div>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="menu.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="menu.js?v=2"></script>
 <script>
 const $=i=>document.getElementById(i),C={};
 const items=ITEMS;
@@ -94,7 +94,7 @@ fetch(`https://ntfy.sh/papas-orders-8ae022fa33ddf334?title=${encodeURIComponent(
 for(const k in C)delete C[k];draw();
 $("msg").innerHTML=`Order #${id} mil gaya. <a href="https://wa.me/923132748260?text=${encodeURIComponent("Order #"+id+"\n"+text)}">WhatsApp par bhi bhejein</a>`;
 }).catch(()=>{$("msg").textContent="Order nahi gaya. Dobara koshish karein ya 0313-2748260 par WhatsApp karein."}).finally(()=>{$("send").disabled=false})};
-/*m*/db.doc("menu/live").onSnapshot(d=>{const o=d.data()||{};liveData=o;sync(o,all);all.forEach((x,i)=>{const e=o[x.n]||{};x.base??=x.p;x.p=e.p??x.base;x.off=!!e.off;x.d=e.d||"";x.hide=!!e.hide;if(x.off||x.hide)delete C[i]});draw()});
+/*m*/db.doc("menu/live").onSnapshot(d=>{const o=d.data()||{};liveData=o;sync(o,all);all.forEach((x,i)=>{const e=o[x.k]||{};x.base??=x.p;x.p=e.p??x.base;x.off=!!e.off;x.d=e.d||"";x.hide=!!e.hide;if(x.off||x.hide)delete C[i]});draw()});
 draw();
 
 const pages={
