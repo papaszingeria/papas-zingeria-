@@ -12,3 +12,4 @@ Noodles:"Knorr Chicken Noodles (No Soupy):200|Knorr Chatpatta Noodles (No Soupy)
 const ITEMS={};for(const k in M)ITEMS[k]=M[k].split("|").map((t,i)=>{const c=t.lastIndexOf(":");return{n:(k=="Deals"?`Deal ${i+1}: `:"")+t.slice(0,c),p:+t.slice(c+1)}});
 firebase.initializeApp({apiKey:"AIzaSyC0qfUn3ymWql9rsFWO1hil1Lx-m5LgmpM",authDomain:"papa-zingeria.firebaseapp.com",projectId:"papa-zingeria",storageBucket:"papa-zingeria.firebasestorage.app",messagingSenderId:"917839327894",appId:"1:917839327894:web:f7588bd2658703173208b7"});
 const db=firebase.firestore();
+db.settings({experimentalForceLongPolling:true,merge:true});
