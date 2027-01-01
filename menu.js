@@ -10,6 +10,6 @@ Noodles:"Knorr Chicken Noodles (No Soupy):200|Knorr Chatpatta Noodles (No Soupy)
 "Desi Adda":"Puri Paratha:100|Paratha:100|Chapati:50|Tandoori Roti:50|Biryani 1 Pao:300|Beef Pulao 1 Pao:300",
 "Chill Kar Yar":"345ml Drink:100|500ml Drink:150|1 Liter Drink:250|1.5 Liter Drink:350"};
 const ITEMS={};for(const k in M)ITEMS[k]=M[k].split("|").map((t,i)=>{const c=t.lastIndexOf(":");return{n:(k=="Deals"?`Deal ${i+1}: `:"")+t.slice(0,c),p:+t.slice(c+1)}});
-firebase.initializeApp({apiKey:"AIzaSyC0qfUn3ymWql9rsFWO1hil1Lx-m5LgmpM",authDomain:"papa-zingeria.firebaseapp.com",projectId:"papa-zingeria",storageBucket:"papa-zingeria.firebasestorage.app",messagingSenderId:"917839327894",appId:"1:917839327894:web:f7588bd2658703173208b7"});
+firebase.initializeApp({apiKey:"AIzaSyDo_wS5D9maMKFRFzrhsPBx9pZxSG0wJ6c",authDomain:"papas-zingeria.firebaseapp.com",projectId:"papas-zingeria",storageBucket:"papas-zingeria.firebasestorage.app",messagingSenderId:"932642830975",appId:"1:932642830975:web:b91de63127e0649dbe5d4a"});
 const db=firebase.firestore();
 db.settings({experimentalForceLongPolling:true,merge:true});
