@@ -9,7 +9,7 @@ main,header,#drop,#page{max-width:640px;margin:0 auto}main{padding:0 10px}
 header{display:flex;align-items:center;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px;background:#0b0503}
 header img{height:84px;max-width:65%;object-fit:contain}#menu,#cartbtn{background:none;color:#ffc814;font-size:30px;padding:4px;position:relative}
 #count{position:absolute;top:-2px;right:-6px;background:#d8121b;color:#fff;border-radius:99px;font-size:12px;padding:1px 7px}
-#drop,#page{background:#24130d;border:2px solid #ffc814;border-radius:14px;padding:10px}#drop{display:grid;grid-template-columns:1fr 1fr;gap:6px}#drop[hidden],#page[hidden]{display:none}
+#drop,#page{background:#24130d;border:2px solid #ffc814;border-radius:14px;padding:10px}#drop{display:flex;gap:8px;align-items:flex-start}#drop>div{display:flex;flex-direction:column;gap:6px;flex:1}#sub{border-left:2px solid #ffc814;padding-left:8px;max-height:60vh;overflow-y:auto}#sub[hidden]{display:none!important}#sub button{background:#fdf3dc;flex:none}#drop[hidden],#page[hidden]{display:none}
 #ban{margin-top:4px}#win{overflow:hidden;border-radius:16px;border:2px solid #b3121a;transition:height .5s}#track{display:flex;align-items:flex-start;transition:transform .7s}#track img{flex:0 0 100%;width:100%}
 #dots{text-align:center}#dots i{display:inline-block;width:8px;height:8px;margin:5px 3px;border-radius:9px;background:#777}#dots i.on{width:22px;background:#ffc814}
 nav{display:flex;gap:7px;overflow-x:auto;padding:10px 0;position:sticky;top:0;background:#130906;z-index:5}
@@ -74,14 +74,17 @@ draw();
 
 const pages={
 career:`<h2>Career</h2><p>Want to join our team? Send your name, role and experience on WhatsApp.</p><p><a href="https://wa.me/923132748260?text=${encodeURIComponent("Hello, I would like to apply for a job.")}">Apply on WhatsApp</a></p>`,
-rider:`<h2>Rider Registration</h2><input id="rn" placeholder="Name"><input id="rp" type="tel" placeholder="Mobile number"><input id="ra" placeholder="Your area"><select id="rb"><option>I have a bike</option><option>I do not have a bike</option></select><button data-h="apply">Send on WhatsApp</button><p id="rm" role="alert"></p>`,
+rider:`<h2>Papa’s Riders</h2><input id="rn" placeholder="Name"><input id="rp" type="tel" placeholder="Mobile number"><input id="ra" placeholder="Your area"><select id="rb"><option>I have a bike</option><option>I do not have a bike</option></select><button data-h="apply">Send on WhatsApp</button><p id="rm" role="alert"></p>`,
 about:`<h2>About Us</h2><p>Papa’s Zingeria: Taste Good Feel Good. Open daily 4 PM to 5 AM, delivery available.</p><p>R1/174 Foodpanda House, North Karachi, Sector 5D, Eidgah Ground<br>0313-2748260</p>`};
 const extra="Kids Paradise";
 document.addEventListener("click",e=>{const b=e.target.closest("[data-h],[data-m]");if(!b)return;const h=b.dataset.h,m=b.dataset.m;
 if(h=="apply"){const v=i=>$(i).value.trim();if(!v("rn")||!v("rp")||!v("ra")){$("rm").textContent="Please enter your name, number and area.";return}
 location.href="https://wa.me/923132748260?text="+encodeURIComponent(["Rider Registration",v("rn"),v("rp"),v("ra"),$("rb").value].join("\n"));return}
 if(h=="cats"){const open=$("drop").hidden;$("page").hidden=true;$("drop").hidden=!open;
-$("drop").innerHTML=[...new Set([...Object.keys(ITEMS),extra])].filter(k=>{const g=liveData["cat:"+k];return ITEMS[k]?.some(x=>!x.hide)||(g?!g.gone:!ITEMS[k]?.length)}).map(k=>`<button data-m="${k}">${k}</button>`).join("")+'<button data-h="career">Career</button><button data-h="rider">Rider Registration</button><button data-h="about">About Us</button>';return}
+const cats=[...new Set([...Object.keys(ITEMS),...(Object.keys(ITEMS).some(k=>/^kids/i.test(k))?[]:[extra])])].filter(k=>{const g=liveData["cat:"+k];return ITEMS[k]?.some(x=>!x.hide)||(g?!g.gone:!ITEMS[k]?.length)});
+$("drop").innerHTML=`<div><button data-h="home">Home</button><button data-h="dishes">Dishes ▸</button><button data-h="career">Career</button><button data-h="about">About Us</button><button data-h="rider">Papa’s Riders</button></div><div id="sub" hidden>${cats.map(k=>`<button data-m="${k}">${k}</button>`).join("")}</div>`;return}
+if(h=="dishes"){$("sub").hidden=!$("sub").hidden;return}
+if(h=="home"){$("drop").hidden=$("page").hidden=true;cat="Deals";draw();scrollTo({top:0,behavior:"smooth"});return}
 $("drop").hidden=true;
 if(h){$("page").innerHTML=pages[h];$("page").hidden=false;return}
 $("page").hidden=true;

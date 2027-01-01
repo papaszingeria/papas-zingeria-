@@ -8,13 +8,15 @@
 .sw[aria-checked=true]{background:#00d254;color:#04762f}.sw[aria-checked=true] span{right:auto;left:18px}.sw[aria-checked=true] i{left:53px}
 .edit{margin-top:12px;border-top:1px solid #fff2;padding-top:10px}.edit label{display:block;font-size:13px;opacity:.85;margin-top:8px}
 .edit input,.edit textarea{box-sizing:border-box;width:100%;margin:4px 0 0;font:inherit;padding:10px;border:0;border-radius:8px}
-.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.acts button{margin:0}.plain{background:#fff2;color:#fff}.danger{background:transparent;color:#ff8f7a;border:1px solid #ff8f7a;margin-left:auto!important}</style>
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.acts button{margin:0}.plain{background:#fff2;color:#fff}.danger{background:transparent;color:#ff8f7a;border:1px solid #ff8f7a;margin-left:auto!important}#ask:not([hidden]){position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}#ask>div{background:#34152a;border-radius:16px;padding:18px;max-width:340px;text-align:center}
+.pick{display:flex;gap:12px;align-items:center}.pick input{width:24px;height:24px;flex:none}button:disabled{opacity:.4}</style>
 <h2>Papa’s Zingeria</h2><form id="login"><input id="em" type="email" placeholder="Email" required><input id="pw" type="password" placeholder="Password" required><button>Login</button></form><p id="err"></p>
-<div id="app" hidden><button data-v="k">Kitchen</button><button data-v="m">Menu</button><button data-v="b">Banner and Logo</button><button id="test">🔔 Turn on sound and alerts</button><button id="out">Logout</button><p id="sum"></p><div id="view"></div></div>
+<div id="app" hidden><button data-v="k">Kitchen</button><button data-v="m">Menu</button><button data-v="b">Banner and Logo</button><button data-v="t">Trash 🗑️</button><button id="test">🔔 Turn on sound and alerts</button><button id="out">Logout</button><p id="sum"></p><div id="view"></div></div>
+<div id="ask" hidden><div role="alertdialog" aria-modal="true"><p id="askt"></p><button data-yes="1">Yes</button><button data-no="1">No</button></div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="menu.js?v=3"></script><script>
 const $=i=>document.getElementById(i),auth=firebase.auth(),all=Object.values(ITEMS).flat();
 const esc=t=>String(t??"").replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
-let edit=null,showHidden=false,mcat="Deals",orders=[],live={},view="k",ac,stop=[],first=true;
+let edit=null,sel=new Set(),mcat="Deals",orders=[],live={},view="k",ac,stop=[],first=true;
 const fail=e=>$("err").textContent="Error: "+e.message;
 $("login").onsubmit=e=>{e.preventDefault();auth.signInWithEmailAndPassword($("em").value,$("pw").value).catch(fail)};
 $("out").onclick=()=>auth.signOut();
@@ -32,49 +34,59 @@ db.doc("menu/live").onSnapshot(s=>{live=s.data()||{};sync(live,all);draw()},fail
 const prefix=x=>x.k.match(/^Deal \d+: /)?.[0]||"",short=x=>x.n.startsWith(prefix(x))?x.n.slice(prefix(x).length):x.n;
 function card(x){const i=all.indexOf(x),e=live[x.k]||{},p=e.p??x.p;
 return`<div class="item"><div class="row"><div class="info"><b>${esc(x.n)}</b><span class="price">Rs. ${esc(p)}</span>${e.d?`<small>${esc(e.d)}</small>`:""}</div>
-${e.hide?`<button data-del="${i}">Restore</button>`:`<button class="sw" role="switch" aria-checked="${!e.off}" aria-label="${esc(x.n)} available" data-off="${i}"><span>${e.off?"OFF":"ON"}</span><i></i></button>`}</div>
-${e.hide?"<small>Removed from menu</small>":`<div class="acts"><span style="flex:1;align-self:center;font-size:13px;color:${e.off?"#ff8f7a":"#5ee08d"}">${e.off?"Out of stock":"Available"}</span><button data-edit="${i}">${edit===i?"✖ Close":"✏️ Edit"}</button></div>`}
-${edit===i&&!e.hide?`<div class="edit"><label>Name<input id="en" data-i="${i}" maxlength="80" value="${esc(short(x))}"></label><label>Description<textarea id="ed" rows="2" maxlength="200">${esc(e.d)}</textarea></label><label>Price (Rs.)<input id="ep" type="number" min="1" value="${esc(p)}"></label>
-<div class="acts"><button data-save="${i}">Save</button><button class="plain" data-edit="${i}">Cancel</button><button class="danger" data-del="${i}">Remove</button></div></div>`:""}</div>`}
+<button class="sw" role="switch" aria-checked="${!e.off}" aria-label="${esc(x.n)} available" data-off="${i}"><span>${e.off?"OFF":"ON"}</span><i></i></button></div>
+<div class="acts"><span style="flex:1;align-self:center;font-size:13px;color:${e.off?"#ff8f7a":"#5ee08d"}">${e.off?"Out of stock":"Available"}</span><button data-edit="${i}">${edit===i?"✖ Close":"✏️ Edit"}</button></div>
+${edit===i?`<div class="edit"><label>Name<input id="en" data-i="${i}" maxlength="80" value="${esc(short(x))}"></label><label>Description<textarea id="ed" rows="2" maxlength="200">${esc(e.d)}</textarea></label><label>Price (Rs.)<input id="ep" type="number" min="1" value="${esc(p)}"></label>
+<div class="acts"><button data-save="${i}">Save</button><button class="plain" data-edit="${i}">Cancel</button><button class="danger" data-del="${i}">Move to Trash</button></div></div>`:""}</div>`}
+const trash=()=>all.filter(x=>live[x.k]?.hide&&!live[x.k].gone),catOf=x=>Object.keys(ITEMS).find(c=>ITEMS[c].includes(x));
 const NEXT={new:["preparing","Accept, start cooking"],preparing:["ready","Ready"],ready:["completed","Completed"]};
 function draw(){
 const done=orders.filter(o=>o.status=="completed");
 $("sum").textContent=`Today: ${orders.length} orders, ${done.length} completed, sales Rs. ${done.reduce((a,o)=>a+o.total,0)}`;
 if(view=="b")return;
+if(view=="t"){const t=trash();for(const k of sel)if(!t.some(x=>x.k==k))sel.delete(k);const off=sel.size?"":"disabled";
+$("view").innerHTML=`<h3>Trash 🗑️ (${t.length})</h3>`+(t.length?`<button data-all="1">Select all</button><button data-none="1">Unselect all</button>`+t.map(x=>`<label class="item pick"><input type="checkbox" data-pick="${all.indexOf(x)}" ${sel.has(x.k)?"checked":""}><span class="info"><b>${esc(x.n)}</b><span class="price">Rs. ${esc(live[x.k].p??x.p)}</span></span></label>`).join("")+`<button data-restore="1" ${off}>Restore</button><button data-purge="1" ${off}>Permanently Delete</button>`:"<p>Trash is empty.</p>");return}
 if(view=="m"){if($("view").contains(document.activeElement)&&/INPUT|SELECT/.test(document.activeElement.tagName))return;
 const keep=["nk","nc","nn","np","nd","rc"].map(i=>[i,$(i)?.value]);
 if($("en")&&$("en").dataset.i==edit)["en","ep","ed"].forEach(i=>keep.push([i,$(i).value]));
-const on=x=>showHidden||!live[x.k]?.hide;
-const cats=Object.keys(ITEMS).filter(k=>{const g=live["cat:"+k];return showHidden||ITEMS[k].some(on)||(g?!g.gone:!ITEMS[k].length)});
+const on=x=>!live[x.k]?.hide;
+const cats=Object.keys(ITEMS).filter(k=>{const g=live["cat:"+k];return ITEMS[k].some(on)||(g?!g.gone:!ITEMS[k].length)});
 if(!cats.includes(mcat))mcat=cats[0]||"Deals";
 const opts=cats.map(k=>`<option ${k==mcat?"selected":""}>${esc(k)}</option>`).join("");
 $("view").innerHTML=`<div class="c"><b>1. Category</b><br><input id="nk" placeholder="New category name" maxlength="40"><button data-newcat="1">Add category</button><br><select id="rc">${opts}</select><button data-delcat="1">Remove category</button></div>
 <div class="c"><b>2. New product</b><br><select id="nc">${opts}</select><br><input id="nn" placeholder="Item name" maxlength="80"><input id="np" type="number" placeholder="Price"><br><input id="nd" placeholder="Description (optional)" maxlength="200"><button data-add="1">Save product</button></div>
-<div>${cats.map(k=>`<button data-c="${esc(k)}" style="${k==mcat?"background:#e8431f;color:#fff":""}">${esc(k)} (${ITEMS[k].filter(on).length})</button>`).join("")}</div><h3>${esc(mcat)}</h3><button data-h="1">${showHidden?"Hide removed":"Show removed items"}</button>`+(ITEMS[mcat]||[]).filter(on).map(card).join("");
+<div>${cats.map(k=>`<button data-c="${esc(k)}" style="${k==mcat?"background:#e8431f;color:#fff":""}">${esc(k)} (${ITEMS[k].filter(on).length})</button>`).join("")}</div><h3>${esc(mcat)}</h3>`+(ITEMS[mcat]||[]).filter(on).map(card).join("");
 keep.forEach(([i,v])=>{if(v&&$(i))$(i).value=v});return}
 $("view").innerHTML=orders.filter(o=>NEXT[o.status]).map(o=>{
-const real=o.items.reduce((a,l)=>{const x=all.find(x=>x.n==l.n||x.k==l.n);return a+(x?(live[x.k]?.p??x.p)*l.q:NaN)},0);
+const real=o.items.reduce((a,l)=>{const x=all.find(x=>(x.n==l.n||x.k==l.n)&&!live[x.k]?.gone);return a+(x?(live[x.k]?.p??x.p)*l.q:NaN)},0);
 return`<div class="c"><b>#${o.id.slice(0,6).toUpperCase()} (${esc(o.status)})</b> ${o.at?Math.max(0,Math.floor((Date.now()-o.at.toMillis())/60000)):0} min<br>${o.items.map(l=>`<b>${esc(l.q)} x ${esc(l.n)}</b>`).join("<br>")}<br>${esc(o.note)}<br>${esc(o.type)}: ${esc(o.name)}, ${esc(o.phone)} ${esc(o.addr)}<br>Rs. ${esc(o.total)}${real!==o.total?` ⚠️ Menu price is Rs. ${real}, please check`:""}<br><button data-id="${o.id}" data-s="${NEXT[o.status][0]}">${NEXT[o.status][1]}</button>${o.status=="new"?`<button data-id="${o.id}" data-s="rejected">Reject</button>`:""}</div>`}).join("")||"<p>No pending orders.</p>"}
 const write=o=>db.doc("menu/live").set(o,{merge:true}).catch(fail),save=(x,v)=>write({[x.k]:v});
 const clean=i=>$(i).value.replace(/[<>"]/g,"").trim(),findCat=n=>Object.keys(ITEMS).find(k=>k.toLowerCase()==n.toLowerCase());
 document.addEventListener("click",e=>{const d=e.target.dataset;
 if(d.v){view=d.v;document.activeElement.blur();draw()}
 if(d.s)db.doc("orders/"+d.id).update({status:d.s}).catch(fail);
-if(d.c||d.h||d.newcat||d.delcat||d.add||d.del||d.save||d.edit||d.off)document.activeElement.blur();
+if(d.c||d.newcat||d.delcat||d.add||d.del||d.save||d.edit||d.off)document.activeElement.blur();
 if(d.c){mcat=d.c;edit=null;draw()}
 if(d.edit){edit=edit===+d.edit?null:+d.edit;draw()}
-if(d.h){showHidden=!showHidden;draw()}
 if(d.newcat){const t=clean("nk");if(!t)return alert("Enter a category name.");const cat=findCat(t)||t;mcat=cat;write({["cat:"+cat]:{newcat:cat,gone:false}});$("nk").value="";draw();$("nc").value=cat;alert(`${cat} category saved.`)}
-if(d.delcat){const cat=$("rc").value;if(!confirm(`${cat} category and all its items: remove?`))return;const o={["cat:"+cat]:{newcat:cat,gone:true}};ITEMS[cat].forEach(x=>o[x.k]={hide:true});write(o);draw()}
+if(d.delcat){const cat=$("rc").value;if(!confirm(`${cat} category will be removed and all its items moved to Trash. Continue?`))return;const o={["cat:"+cat]:{newcat:cat,gone:true}};ITEMS[cat].forEach(x=>o[x.k]={hide:true});write(o);draw()}
 if(d.add){const cat=$("nc").value,n=clean("nn"),p=+$("np").value,desc=$("nd").value.trim();
 if(!cat||!n||!(p>0))return alert("Category, item name and price are required.");
-if(all.some(x=>[x.n,x.k].some(v=>v.toLowerCase()==n.toLowerCase())))return alert("This product already exists. If it was removed, restore it from removed items.");
-mcat=cat;save({k:n},{p,cat,d:desc,hide:false});$("nn").value=$("np").value=$("nd").value="";draw();alert(`${n} is now live in ${cat}`)}
-if(d.del){const x=all[d.del],hide=!live[x.k]?.hide;if(hide&&!confirm(`${x.n} will be removed from the menu. Continue?`))return;const o={[x.k]:{hide}};edit=null;
-if(hide&&ITEMS[mcat].filter(y=>!live[y.k]?.hide).length==1)o["cat:"+mcat]={newcat:mcat,gone:true};write(o)}
+if(all.some(x=>!live[x.k]?.gone&&[x.n,x.k].some(v=>v.toLowerCase()==n.toLowerCase())))return alert("This product already exists. If it was removed, restore it from Trash.");
+let key=n,j=2;while(all.some(x=>x.k==key))key=n+" #"+j++;
+mcat=cat;save({k:key},{p,cat,d:desc,hide:false,name:key==n?"":n});$("nn").value=$("np").value=$("nd").value="";draw();alert(`${n} is now live in ${cat}`)}
+if(d.del){const x=all[d.del];if(!confirm(`Move ${x.n} to Trash? It will be removed from the website.`))return;const o={[x.k]:{hide:true}};edit=null;
+if(ITEMS[mcat].filter(y=>!live[y.k]?.hide).length==1)o["cat:"+mcat]={newcat:mcat,gone:true};write(o)}
+if(d.pick){const k=all[d.pick].k;e.target.checked?sel.add(k):sel.delete(k);draw()}
+if(d.all){trash().forEach(x=>sel.add(x.k));draw()}
+if(d.none){sel.clear();draw()}
+if(d.restore){const o={};trash().filter(x=>sel.has(x.k)).forEach(x=>{const c=catOf(x);o[x.k]={hide:false};o["cat:"+c]={newcat:c,gone:false}});sel.clear();write(o);draw()}
+if(d.purge&&sel.size){$("askt").textContent=`Permanently delete ${sel.size} item(s)? This cannot be undone.`;$("ask").hidden=false}
+if(d.no)$("ask").hidden=true;
+if(d.yes){const o={};trash().filter(x=>sel.has(x.k)).forEach(x=>o[x.k]={hide:true,gone:true});$("ask").hidden=true;sel.clear();write(o);draw()}
 if(d.save){const x=all[d.save],t=clean("en"),p=+$("ep").value,desc=$("ed").value.trim(),n=prefix(x)+t;
 if(!t||!(p>0))return alert("Name and price are required.");
-if(all.some(y=>y!==x&&[y.n,y.k].some(v=>v.toLowerCase()==n.toLowerCase())))return alert("A product with this name already exists.");
+if(all.some(y=>y!==x&&!live[y.k]?.gone&&[y.n,y.k].some(v=>v.toLowerCase()==n.toLowerCase())))return alert("A product with this name already exists.");
 save(x,{name:n==x.k?"":n,p,d:desc});edit=null;draw()}
 if(d.off){const x=all[d.off];save(x,{off:!live[x.k]?.off})}});
 setInterval(()=>{if(!auth.currentUser||!orders.some(o=>o.status=="new")){level=tick=0;return}level=Math.min(1,level+.1);beep(level);if(++tick%5==0)notify()},3000);
