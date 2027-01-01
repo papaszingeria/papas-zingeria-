@@ -1,61 +1,142 @@
 <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Papa’s Zingeria Admin</title>
-<style>body{margin:0;padding:10px;font:16px sans-serif;background:#1d0b17;color:#fff3e6}button,input{font:inherit;padding:10px;margin:3px;border-radius:8px;border:0}button{background:#ffb627;font-weight:bold}.c{background:#34152a;border-left:6px solid #e8431f;border-radius:10px;padding:10px;margin:8px 0}input[type=number]{width:90px}[hidden]{display:none}
-.item{background:#34152a;border-radius:16px;padding:14px;margin:10px 0;max-width:600px}
-.row{display:flex;align-items:center;gap:10px}.info{flex:1;min-width:0;overflow-wrap:anywhere}.info b{display:block}.info small{display:block;opacity:.7}.price{color:#ffcf4a;font-weight:bold}
-.sw{position:relative;flex:none;width:92px;height:42px;margin:0;padding:0;border-radius:99px;background:#e4e4e4;color:#666;box-shadow:inset 0 2px 5px #0004;font:bold 14px sans-serif;cursor:pointer}
-.sw span,.sw i{position:absolute;pointer-events:none;top:13px;right:16px;font-style:normal}
-.sw i{top:3px;left:3px;width:36px;height:36px;border-radius:50%;background:#fff;box-shadow:0 2px 6px #0006;transition:left .2s}
-.sw[aria-checked=true]{background:#00d254;color:#04762f}.sw[aria-checked=true] span{right:auto;left:18px}.sw[aria-checked=true] i{left:53px}
-.edit{margin-top:12px;border-top:1px solid #fff2;padding-top:10px}.edit label{display:block;font-size:13px;opacity:.85;margin-top:8px}
-.edit input,.edit textarea{box-sizing:border-box;width:100%;margin:4px 0 0;font:inherit;padding:10px;border:0;border-radius:8px}
-.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.acts button{margin:0}.plain{background:#fff2;color:#fff}.danger{background:transparent;color:#ff8f7a;border:1px solid #ff8f7a;margin-left:auto!important}#ask:not([hidden]){position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}#ask>div{background:#34152a;border-radius:16px;padding:18px;max-width:340px;text-align:center}
-.pick{display:flex;gap:12px;align-items:center}.pick input{width:24px;height:24px;flex:none}button:disabled{opacity:.4}</style>
-<h2>Papa’s Zingeria</h2><form id="login"><input id="em" type="email" placeholder="Email" required><input id="pw" type="password" placeholder="Password" required><button>Login</button></form><p id="err"></p>
-<div id="app" hidden><button data-v="k">Kitchen</button><button data-v="m">Menu</button><button data-v="b">Banner and Logo</button><button data-v="t">Trash 🗑️</button><button id="test">🔔 Turn on sound and alerts</button><button id="out">Logout</button><p id="sum"></p><div id="view"></div></div>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0e0605;color:#fff;font:15px Roboto,system-ui,sans-serif}
+button,input,select,textarea{font:inherit;border:0;border-radius:10px;padding:11px 14px}
+button{background:#ffc30b;color:#1a0b00;font-weight:700;cursor:pointer}button *{pointer-events:none}button:disabled{opacity:.4}
+input,select,textarea{background:#fff;color:#222;width:100%;min-width:0}[hidden]{display:none!important}
+svg{width:22px;height:22px;flex:none;fill:currentColor}
+#err{position:fixed;left:10px;right:10px;bottom:10px;margin:0;padding:12px;border-radius:10px;background:#c8101a;z-index:40;text-align:center}#err:empty{display:none}
+/* login */
+#loginpage{min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#140705}
+#stage{position:relative;flex:none;width:min(135vw,900px,93.5vh);min-width:min(135vw,480px);aspect-ratio:1213/1296;container-type:inline-size;background:url(admin-login.webp) center/100% 100%}
+#login{position:absolute;left:19.9%;top:44.3%;width:61.8%;height:37.9%;background:#120806;border:.4cqw solid #ffc30b;border-radius:3.6cqw;box-shadow:0 0 2.5cqw #ff9d00aa}
+#login h1{position:absolute;top:8%;left:0;right:0;margin:0;display:flex;align-items:center;justify-content:center;gap:1.6cqw;font:italic 800 3.7cqw Roboto,system-ui,sans-serif}
+#login h1 svg{width:5.8cqw;height:5.8cqw;color:#ffc30b}#login h1 b{color:#ffc30b}
+#login label,#login>button{position:absolute;left:5%;width:90%}
+#login label{height:16%;display:flex;align-items:center;gap:3cqw;padding:0 3cqw;border:1px solid #fff3;border-radius:1.8cqw;background:#150f10}
+#login label svg{width:3.6cqw;height:3.6cqw}
+#login input{background:transparent;color:#fff;padding:0;height:100%;outline:0;font-style:italic;font-size:max(16px,2.2cqw)}
+#login label:focus-within{border-color:#ffc30b}
+#login>button{top:73%;height:19%;display:flex;align-items:center;justify-content:center;gap:2cqw;font-size:3.2cqw;border-radius:1.8cqw;background:linear-gradient(#ffd60a,#ffaa00)}
+#login>button svg{width:4.4cqw;height:4.4cqw}
+/* shell */
+aside{position:fixed;top:0;bottom:0;left:0;width:240px;overflow-y:auto;background:linear-gradient(#3a0605,#120605 35%);border-right:2px solid #ffc30b;z-index:15;transform:translateX(-100%);transition:transform .25s}
+#app.open aside{transform:none}#shade{display:none;position:fixed;inset:0;background:#0009;z-index:14}#app.open #shade{display:block}
+aside img{display:block;width:100%}aside nav{padding:8px}
+aside nav button{display:flex;align-items:center;gap:12px;width:100%;margin:4px 0;padding:13px;background:none;color:#fff;text-align:left;font-weight:600}
+aside nav button.on{background:#ffc30b;color:#1a0b00}
+aside footer{text-align:center;font-size:12px;opacity:.75;padding:12px;border-top:1px solid #ffc30b55}
+.badge{margin-left:auto;background:#d8121b;color:#fff;border-radius:99px;padding:1px 8px;font-size:12px}.badge:empty{display:none}
+#test i{margin-left:auto;flex:none;width:44px;height:24px;border-radius:99px;background:#777;position:relative}
+#test i:after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s}
+#test[aria-checked=true] i{background:#00c94f}#test[aria-checked=true] i:after{left:22px}
+header{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:3px solid #ffc30b;background:#100706;position:sticky;top:0;z-index:10}
+header h2{margin:0;flex:1;font-size:clamp(20px,5vw,34px);white-space:nowrap}header h2 span{color:#ffc30b}
+#burger{position:relative;background:none;color:#ffc30b;font-size:28px;padding:0 4px}#burger .badge{position:absolute;top:0;right:-6px}
+#net{border:1px solid #1d7a3a;color:#25e06a;border-radius:99px;padding:6px 12px;font-size:13px;white-space:nowrap}#net.off{color:#ff8f7a;border-color:#a33}
+#who{background:none;color:#fff;border:2px solid #fff;border-radius:50%;width:40px;height:40px;padding:0;display:flex;align-items:center;justify-content:center;flex:none}
+#whobox{position:absolute;right:10px;top:62px;background:#2a100c;border:1px solid #ffc30b;border-radius:12px;padding:12px;text-align:center}
+main{padding:12px;max-width:1000px;margin:0 auto}
+#stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+#stats button{display:flex;align-items:center;gap:12px;padding:14px;color:#fff;text-align:left;border:1px solid #fff3;min-width:0;background:linear-gradient(135deg,#e00b14,#8c0508)}
+#stats svg{width:34px;height:34px}#stats b{display:block;font-size:24px;overflow-wrap:anywhere}#stats small{font-weight:500}
+#stats .y{background:linear-gradient(135deg,#ffc30b,#e08a00)}#stats .g{background:linear-gradient(135deg,#128a1e,#06520f)}
+.panel{border:1px solid #c8101a;border-radius:18px;background:#160807;overflow:hidden;margin-bottom:14px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 16px;background:linear-gradient(#e30d15,#a3070c)}
+.bar h3{margin:0;flex:1;font-size:20px}.date{background:#ffc30b;color:#1a0b00;border-radius:99px;padding:8px 14px;font-weight:700;font-size:13px}
+.body{padding:10px}
+.box{border:1px solid #6b4a1f;border-radius:14px;padding:12px;margin-bottom:10px}
+.box h4{margin:0 0 10px;color:#ffc30b;font-size:18px;display:flex;align-items:center;gap:10px}
+.box h4 i{font-style:normal;background:#ffc30b;color:#1a0b00;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center}
+.form{display:grid;grid-template-columns:1fr auto;gap:10px}.form.two{grid-template-columns:3fr 2fr}.form .wide{grid-column:1/-1}
+.red{background:#e00b14;color:#fff}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:14px}
+.chips button{display:flex;align-items:center;gap:8px;padding:8px;text-align:left;background:#1c1210;color:#fff;border:1px solid #6b4a1f;font-size:13px}
+.chips button.on{background:#ffc30b;color:#1a0b00;border:2px solid #e00b14}
+.chips img{width:42px;height:42px;border-radius:8px;object-fit:cover}
+.item,.c{background:#1c0f0d;border:1px solid #6b4a1f;border-radius:14px;padding:10px;margin:8px 0}
+.row{display:flex;align-items:center;gap:10px}.thumb{width:84px;height:84px;object-fit:cover;border-radius:10px;flex:none}
+.info{flex:1;min-width:0;overflow-wrap:anywhere}.info b{display:block}.info small{display:block;opacity:.7}.price{display:block;color:#ffc30b;font-weight:800;font-size:20px}
+.side{display:flex;flex-direction:column;gap:8px;align-items:stretch;flex:none}
+.sw{position:relative;width:92px;height:40px;padding:0;border-radius:99px;background:#e4e4e4;color:#555;font-size:14px}
+.sw span,.sw i{position:absolute;top:11px;right:16px;font-style:normal}.sw i{top:3px;left:3px;width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:0 2px 6px #0006;transition:left .2s}
+.sw[aria-checked=true]{background:#00c94f;color:#fff}.sw[aria-checked=true] span{right:auto;left:18px}.sw[aria-checked=true] i{left:55px}
+.side [data-edit]{padding:9px}
+.edit{margin-top:12px;border-top:1px solid #fff2;padding-top:10px}.edit label{display:block;font-size:13px;margin-top:8px}.edit label>*{margin-top:4px}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.plain{background:#fff2;color:#fff}.danger{background:transparent;color:#ff8f7a;border:1px solid #ff8f7a;margin-left:auto}
+.c button{margin:3px}
+.pick{display:flex;gap:12px;align-items:center}.pick input{width:24px;height:24px;flex:none}
+#ask{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:20px;z-index:30}#ask>div{background:#2a100c;border:1px solid #ffc30b;border-radius:16px;padding:18px;max-width:340px;text-align:center}
+@media(min-width:800px){aside{transform:none}#app{padding-left:240px}#burger{display:none}#app.open #shade{display:none}#stats{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:430px){#net{font-size:0;padding:6px}#net:before{content:"●";font-size:14px}.thumb{width:58px;height:58px}.sw{width:80px}.sw[aria-checked=true] i{left:43px}.price{font-size:17px}}
+</style>
+<div id="loginpage"><div id="stage"><form id="login"><h1><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm-9 18a9 7 0 0 1 18 0z"/></svg><span>Admin <b>Login</b></span></h1>
+<label style="top:29%"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20v2l-10 6L2 7zm0 4.5 10 6 10-6V19H2z"/></svg><input id="em" type="email" placeholder="Email" aria-label="Email" autocomplete="username" required></label>
+<label style="top:49.5%"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h2v11H5V10zm2 0h6V7a3 3 0 0 0-6 0z"/></svg><input id="pw" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password" required></label>
+<button><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3h9v18h-9v-2h7V5h-7zM8 7l5 5-5 5v-4H3v-2h5z"/></svg>Login</button></form></div></div><p id="err" role="alert"></p>
+<div id="app" hidden><div id="shade"></div><aside><img src="admin-logo.webp" alt="Papa’s Zingeria"><nav>
+<button data-v="h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 12h3v9h5v-6h4v6h5v-9h3z"/></svg>Home</button><button data-v="k"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7a4 4 0 0 1 8 0h3l1 14H4L5 7zm2 0h4a2 2 0 0 0-4 0z"/></svg>Orders<span class="badge" id="nb"></span></button><button data-v="c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/></svg>Dishes Category</button><button data-v="m"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 7 0 0 1 18 0zm0 2h18v3H3zm0 5h18a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z"/></svg>Menu</button><button data-v="b"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zm3 13h12l-4-5-3 4-2-2z"/></svg>Banner and Logo</button><button data-v="t"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4zM6 9h12l-1 12H7z"/></svg>Trash</button>
+<button id="test" role="switch" aria-checked="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7v5l-2 3v1h18v-1l-2-3V9a7 7 0 0 0-7-7zm-2 18a2 2 0 0 0 4 0z"/></svg><span>Turn on sound<br>and alerts</span><i></i></button><button id="out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h9v2H5v14h7v2H3zm13 4 5 5-5 5v-4H9v-2h7z"/></svg>Logout</button></nav>
+<img src="admin-side.webp" alt="Good Food Good Mood"><footer>© 2027 Papa’s Zingeria<br>Admin Panel v1.0</footer></aside>
+<header><button id="burger" aria-label="Menu">☰<span class="badge" id="nb2"></span></button><h2>Papa’s <span>Zingeria</span></h2><span id="net">● Admin Online</span><button id="who" aria-label="Account"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm-9 18a9 7 0 0 1 18 0z"/></svg></button></header>
+<div id="whobox" hidden><p id="whoem"></p><button id="out2">Logout</button></div>
+<main><div id="stats"><button data-v="k"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7a4 4 0 0 1 8 0h3l1 14H4L5 7zm2 0h4a2 2 0 0 0-4 0z"/></svg><span><b id="s1">0</b><small>Total Orders</small></span></button><button class="y" data-v="k"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-2 15-5-5 2-2 3 3 7-7 2 2z"/></svg><span><b id="s2">0</b><small>Completed</small></span></button><button data-v="k"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14h4v7H3zm7-3h4v10h-4zm7-4h4v14h-4zM3 9l6-5 4 3 6-6 2 2-8 7-4-3-4 4z"/></svg><span><b id="s3">Rs. 0</b><small>Total Sales</small></span></button><button class="g" id="site"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14h4v7H3zm7-3h4v10h-4zm7-4h4v14h-4zM3 9l6-5 4 3 6-6 2 2-8 7-4-3-4 4z"/></svg><span><b id="s4">…</b><small>Website</small></span></button></div><div id="view"></div></main></div>
 <div id="ask" hidden><div role="alertdialog" aria-modal="true"><p id="askt"></p><button data-yes="1">Yes</button><button data-no="1">No</button></div></div>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="menu.js?v=3"></script><script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="images.js"></script><script src="menu.js?v=3"></script><script>
 const $=i=>document.getElementById(i),auth=firebase.auth(),all=Object.values(ITEMS).flat();
 const esc=t=>String(t??"").replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
-let edit=null,sel=new Set(),mcat="Deals",orders=[],live={},view="k",ac,stop=[],first=true;
+let edit=null,sel=new Set(),mcat="Deals",orders=[],live={},view="h",ac,stop=[],first=true,day=0,sound=true;
+try{sound=localStorage.getItem("sound")!="0"}catch{}
 const fail=e=>$("err").textContent="Error: "+e.message;
 $("login").onsubmit=e=>{e.preventDefault();auth.signInWithEmailAndPassword($("em").value,$("pw").value).catch(fail)};
-$("out").onclick=()=>auth.signOut();
+$("out").onclick=$("out2").onclick=()=>auth.signOut();
+$("burger").onclick=()=>$("app").classList.toggle("open");$("shade").onclick=()=>$("app").classList.remove("open");
+$("who").onclick=()=>$("whobox").hidden=!$("whobox").hidden;
+const net=()=>{$("net").textContent=navigator.onLine?"● Admin Online":"● Offline";$("net").className=navigator.onLine?"":"off"};addEventListener("online",net);addEventListener("offline",net);net();
 const unlock=()=>{ac??=new AudioContext();ac.resume();navigator.wakeLock?.request("screen").catch(()=>{})};
 document.addEventListener("click",unlock,true);
-$("test").onclick=async()=>{unlock();beep();if(!window.Notification)return;if(await Notification.requestPermission()==="granted")notify();else $("err").textContent="Notifications are blocked. Allow them in Chrome site settings."};
+const swt=()=>$("test").setAttribute("aria-checked",sound);swt();
+$("test").onclick=async()=>{sound=!sound;swt();try{localStorage.setItem("sound",sound?"1":"0")}catch{}if(!sound)return;unlock();beep();if(!window.Notification)return;if(await Notification.requestPermission()==="granted")notify();else $("err").textContent="Notifications are blocked. Allow them in Chrome site settings."};
 navigator.serviceWorker?.register("sw.js");
-function notify(){if(window.Notification?.permission!=="granted")return;navigator.serviceWorker.ready.then(r=>r.showNotification("Papa’s Zingeria: New order!",{body:"Check the kitchen screen",tag:"order",renotify:true,vibrate:[300,150,300]}))}
+function notify(){if(!sound||window.Notification?.permission!=="granted")return;navigator.serviceWorker.ready.then(r=>r.showNotification("Papa’s Zingeria: New order!",{body:"Check the kitchen screen",tag:"order",renotify:true,vibrate:[300,150,300]}))}
 let level=0,tick=0;
-function beep(v=1){if(!ac)return;ac.resume();const g=ac.createGain();g.gain.value=v;g.connect(ac.destination);for(let i=0;i<3;i++){const o=ac.createOscillator();o.type="square";o.frequency.value=880;o.connect(g);o.start(ac.currentTime+i*.4);o.stop(ac.currentTime+i*.4+.25)}}
-auth.onAuthStateChanged(u=>{$("app").hidden=!u;$("login").hidden=!!u;if(u)$("err").textContent="";stop.forEach(f=>f());stop=[];first=true;if(!u)return;
-const d=new Date();if(d.getHours()<15)d.setDate(d.getDate()-1);d.setHours(15,0,0,0);
+function beep(v=1){if(!ac||!sound)return;ac.resume();const g=ac.createGain();g.gain.value=v;g.connect(ac.destination);for(let i=0;i<3;i++){const o=ac.createOscillator();o.type="square";o.frequency.value=880;o.connect(g);o.start(ac.currentTime+i*.4);o.stop(ac.currentTime+i*.4+.25)}}
+const dayStart=()=>{const d=new Date();if(d.getHours()<15)d.setDate(d.getDate()-1);d.setHours(15,0,0,0);return d};
+function listen(){stop.forEach(f=>f());first=true;orders=[];const d=dayStart();day=+d;
 stop=[db.collection("orders").where("at",">=",d).orderBy("at").onSnapshot(s=>{if(!first&&s.docChanges().some(c=>c.type=="added")){level=0;beep(.1);notify()}first=false;orders=s.docs.map(x=>({id:x.id,...x.data()}));draw()},fail),
-db.doc("menu/live").onSnapshot(s=>{live=s.data()||{};sync(live,all);draw()},fail)]});
+db.doc("menu/live").onSnapshot(s=>{live=s.data()||{};$("s4").textContent="Active";sync(live,all);draw()},e=>{$("s4").textContent="Error";fail(e)})]}
+auth.onAuthStateChanged(u=>{$("app").hidden=!u;$("loginpage").hidden=!!u;$("whobox").hidden=true;$("whoem").textContent=u?.email||"";if(!u){stop.forEach(f=>f());stop=[];return}$("err").textContent="";listen();draw()});
+setInterval(()=>{if(auth.currentUser&&+dayStart()!=day)listen()},60000);
 const prefix=x=>x.k.match(/^Deal \d+: /)?.[0]||"",short=x=>x.n.startsWith(prefix(x))?x.n.slice(prefix(x).length):x.n;
+const pic=x=>{const d=x.k.match(/^Deal ([123]):/);return(d&&x.n==x.k&&IMG["d"+d[1]])||IMG[catOf(x)]||IMG.Burgeriya};
 function card(x){const i=all.indexOf(x),e=live[x.k]||{},p=e.p??x.p;
-return`<div class="item"><div class="row"><div class="info"><b>${esc(x.n)}</b><span class="price">Rs. ${esc(p)}</span>${e.d?`<small>${esc(e.d)}</small>`:""}</div>
-<button class="sw" role="switch" aria-checked="${!e.off}" aria-label="${esc(x.n)} available" data-off="${i}"><span>${e.off?"OFF":"ON"}</span><i></i></button></div>
-<div class="acts"><span style="flex:1;align-self:center;font-size:13px;color:${e.off?"#ff8f7a":"#5ee08d"}">${e.off?"Out of stock":"Available"}</span><button data-edit="${i}">${edit===i?"✖ Close":"✏️ Edit"}</button></div>
+return`<div class="item"><div class="row"><img class="thumb" src="${pic(x)}" alt=""><div class="info"><b>${esc(x.n)}</b><span class="price">Rs. ${esc(p)}</span>${e.d?`<small>${esc(e.d)}</small>`:""}</div>
+<div class="side"><button class="sw" role="switch" aria-checked="${!e.off}" aria-label="${esc(x.n)} available" data-off="${i}"><span>${e.off?"OFF":"ON"}</span><i></i></button><button data-edit="${i}">${edit===i?"✖ Close":"✏️ Edit"}</button></div></div>
 ${edit===i?`<div class="edit"><label>Name<input id="en" data-i="${i}" maxlength="80" value="${esc(short(x))}"></label><label>Description<textarea id="ed" rows="2" maxlength="200">${esc(e.d)}</textarea></label><label>Price (Rs.)<input id="ep" type="number" min="1" value="${esc(p)}"></label>
 <div class="acts"><button data-save="${i}">Save</button><button class="plain" data-edit="${i}">Cancel</button><button class="danger" data-del="${i}">Move to Trash</button></div></div>`:""}</div>`}
 const trash=()=>all.filter(x=>live[x.k]?.hide&&!live[x.k].gone),catOf=x=>Object.keys(ITEMS).find(c=>ITEMS[c].includes(x));
 const NEXT={new:["preparing","Accept, start cooking"],preparing:["ready","Ready"],ready:["completed","Completed"]};
 function draw(){
 const done=orders.filter(o=>o.status=="completed");
-$("sum").textContent=`Today: ${orders.length} orders, ${done.length} completed, sales Rs. ${done.reduce((a,o)=>a+o.total,0)}`;
+$("s1").textContent=orders.length;$("s2").textContent=done.length;$("s3").textContent=`Rs. ${done.reduce((a,o)=>a+o.total,0)}`;
+$("nb").textContent=$("nb2").textContent=orders.filter(o=>o.status=="new").length||"";
+document.querySelectorAll("nav [data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v==view));
 if(view=="b")return;
 if(view=="t"){const t=trash();for(const k of sel)if(!t.some(x=>x.k==k))sel.delete(k);const off=sel.size?"":"disabled";
 $("view").innerHTML=`<h3>Trash 🗑️ (${t.length})</h3>`+(t.length?`<button data-all="1">Select all</button><button data-none="1">Unselect all</button>`+t.map(x=>`<label class="item pick"><input type="checkbox" data-pick="${all.indexOf(x)}" ${sel.has(x.k)?"checked":""}><span class="info"><b>${esc(x.n)}</b><span class="price">Rs. ${esc(live[x.k].p??x.p)}</span></span></label>`).join("")+`<button data-restore="1" ${off}>Restore</button><button data-purge="1" ${off}>Permanently Delete</button>`:"<p>Trash is empty.</p>");return}
-if(view=="m"){if($("view").contains(document.activeElement)&&/INPUT|SELECT/.test(document.activeElement.tagName))return;
+if("hmc".includes(view)){if($("view").contains(document.activeElement)&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
 const keep=["nk","nc","nn","np","nd","rc"].map(i=>[i,$(i)?.value]);
 if($("en")&&$("en").dataset.i==edit)["en","ep","ed"].forEach(i=>keep.push([i,$(i).value]));
 const on=x=>!live[x.k]?.hide;
 const cats=Object.keys(ITEMS).filter(k=>{const g=live["cat:"+k];return ITEMS[k].some(on)||(g?!g.gone:!ITEMS[k].length)});
 if(!cats.includes(mcat))mcat=cats[0]||"Deals";
 const opts=cats.map(k=>`<option ${k==mcat?"selected":""}>${esc(k)}</option>`).join("");
-$("view").innerHTML=`<div class="c"><b>1. Category</b><br><input id="nk" placeholder="New category name" maxlength="40"><button data-newcat="1">Add category</button><br><select id="rc">${opts}</select><button data-delcat="1">Remove category</button></div>
-<div class="c"><b>2. New product</b><br><select id="nc">${opts}</select><br><input id="nn" placeholder="Item name" maxlength="80"><input id="np" type="number" placeholder="Price"><br><input id="nd" placeholder="Description (optional)" maxlength="200"><button data-add="1">Save product</button></div>
-<div>${cats.map(k=>`<button data-c="${esc(k)}" style="${k==mcat?"background:#e8431f;color:#fff":""}">${esc(k)} (${ITEMS[k].filter(on).length})</button>`).join("")}</div><h3>${esc(mcat)}</h3>`+(ITEMS[mcat]||[]).filter(on).map(card).join("");
+const catBox=`<div class="box"><h4><i>1</i>Category</h4><div class="form"><input id="nk" placeholder="New category name" maxlength="40"><button data-newcat="1">＋ Add category</button><select id="rc">${opts}</select><button class="red" data-delcat="1">Remove category</button></div></div>`;
+const newBox=`<div class="box"><h4><i>2</i>New product</h4><div class="form two"><select id="nc" class="wide" aria-label="Category">${opts}</select><input id="nn" placeholder="Item name" maxlength="80"><input id="np" type="number" placeholder="Price (Rs.)"><textarea id="nd" class="wide" rows="2" placeholder="Description (optional)" maxlength="200"></textarea><button class="wide" data-add="1">💾 Save product</button></div></div>`;
+const date=new Date(day).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
+$("view").innerHTML=`<section class="panel"><div class="bar"><h3>👨‍🍳 Manage Menu &amp; Deals</h3><span class="date">📅 Today: ${date}</span></div><div class="body">${view!="m"?catBox:""}${view!="c"?newBox:""}</div></section>
+<div class="chips">${cats.map(k=>`<button data-c="${esc(k)}" class="${k==mcat?"on":""}"><img src="${IMG[k]||IMG.Burgeriya}" alt="">${esc(k)} (${ITEMS[k].filter(on).length})</button>`).join("")}</div>
+<section class="panel"><div class="bar"><h3>🏷️ ${esc(mcat)}</h3></div><div class="body">${(ITEMS[mcat]||[]).filter(on).map(card).join("")||"<p>No items yet.</p>"}</div></section>`;
 keep.forEach(([i,v])=>{if(v&&$(i))$(i).value=v});return}
 $("view").innerHTML=orders.filter(o=>NEXT[o.status]).map(o=>{
 const real=o.items.reduce((a,l)=>{const x=all.find(x=>(x.n==l.n||x.k==l.n)&&!live[x.k]?.gone);return a+(x?(live[x.k]?.p??x.p)*l.q:NaN)},0);
@@ -63,13 +144,13 @@ return`<div class="c"><b>#${o.id.slice(0,6).toUpperCase()} (${esc(o.status)})</b
 const write=o=>db.doc("menu/live").set(o,{merge:true}).catch(fail),save=(x,v)=>write({[x.k]:v});
 const clean=i=>$(i).value.replace(/[<>"]/g,"").trim(),findCat=n=>Object.keys(ITEMS).find(k=>k.toLowerCase()==n.toLowerCase());
 document.addEventListener("click",e=>{const d=e.target.dataset;
-if(d.v){view=d.v;document.activeElement.blur();draw()}
+if(d.v){view=d.v;$("app").classList.remove("open");document.activeElement.blur();draw();scrollTo(0,0)}
 if(d.s)db.doc("orders/"+d.id).update({status:d.s}).catch(fail);
 if(d.c||d.newcat||d.delcat||d.add||d.del||d.save||d.edit||d.off)document.activeElement.blur();
 if(d.c){mcat=d.c;edit=null;draw()}
 if(d.edit){edit=edit===+d.edit?null:+d.edit;draw()}
-if(d.newcat){const t=clean("nk");if(!t)return alert("Enter a category name.");const cat=findCat(t)||t;mcat=cat;write({["cat:"+cat]:{newcat:cat,gone:false}});$("nk").value="";draw();$("nc").value=cat;alert(`${cat} category saved.`)}
-if(d.delcat){const cat=$("rc").value;if(!confirm(`${cat} category will be removed and all its items moved to Trash. Continue?`))return;const o={["cat:"+cat]:{newcat:cat,gone:true}};ITEMS[cat].forEach(x=>o[x.k]={hide:true});write(o);draw()}
+if(d.newcat){const t=clean("nk");if(!t)return alert("Enter a category name.");const cat=findCat(t)||t;mcat=cat;write({["cat:"+cat]:{newcat:cat,gone:false}});$("nk").value="";draw();if($("nc"))$("nc").value=cat;alert(`${cat} category saved.`)}
+if(d.delcat){const cat=$("rc").value;if(!cat)return;if(!confirm(`${cat} category will be removed and all its items moved to Trash. Continue?`))return;const o={["cat:"+cat]:{newcat:cat,gone:true}};ITEMS[cat].forEach(x=>o[x.k]={hide:true});write(o);draw()}
 if(d.add){const cat=$("nc").value,n=clean("nn"),p=+$("np").value,desc=$("nd").value.trim();
 if(!cat||!n||!(p>0))return alert("Category, item name and price are required.");
 if(all.some(x=>!live[x.k]?.gone&&[x.n,x.k].some(v=>v.toLowerCase()==n.toLowerCase())))return alert("This product already exists. If it was removed, restore it from Trash.");
