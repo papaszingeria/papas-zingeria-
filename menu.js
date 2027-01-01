@@ -12,6 +12,6 @@ Noodles:"Knorr Chicken Noodles (No Soupy):200|Knorr Chatpatta Noodles (No Soupy)
 const ITEMS={};for(const k in M)ITEMS[k]=M[k].split("|").map((t,i)=>{const c=t.lastIndexOf(":");const n=(k=="Deals"?`Deal ${i+1}: `:"")+t.slice(0,c);return{n,k:n,p:+t.slice(c+1)}});
 firebase.initializeApp({apiKey:"AIzaSyDo_wS5D9maMKFRFzrhsPBx9pZxSG0wJ6c",authDomain:"papas-zingeria.firebaseapp.com",projectId:"papas-zingeria",storageBucket:"papas-zingeria.firebasestorage.app",messagingSenderId:"932642830975",appId:"1:932642830975:web:b91de63127e0649dbe5d4a"});
 const db=firebase.firestore();
-db.settings({experimentalForceLongPolling:true,merge:true});
+db.settings({experimentalForceLongPolling:true,experimentalAutoDetectLongPolling:false,merge:true});
 function sync(live,all){for(const n in live){const e=live[n];if(e.newcat)ITEMS[e.newcat]??=[];if(e.cat&&!all.some(x=>x.k==n)){const x={n,k:n,p:e.p};(ITEMS[e.cat]??=[]).push(x);all.push(x)}}
 for(const x of all)x.n=live[x.k]?.name||x.k}
