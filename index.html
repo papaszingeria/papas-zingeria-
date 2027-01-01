@@ -3,114 +3,89 @@
 <meta name="claude:search" content="Restaurant ordering page for Papa’s Zingeria with deals and full menu. Customers add items to a cart and send the order on WhatsApp.">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
 <style>
-:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#f7dfae;--card:#fffaf0;--ink:#15100c;--red:#c8141c;--y:#ffd21c}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#17120d;--card:#262019;--ink:#fff6e4}}
-:root[data-theme=dark]{--bg:#17120d;--card:#262019;--ink:#fff6e4}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:500 15px Nunito,sans-serif;padding-bottom:80px}
-header{background:#000;color:var(--y);padding:18px 16px;border-bottom:8px solid var(--red)}
-h1,h2{font-family:'Lilita One',sans-serif;font-weight:400;margin:0}h1{font-size:34px}header p{margin:4px 0 0;color:#fff}
-main{max-width:640px;margin:auto;padding:0 12px}
-nav{display:flex;gap:6px;overflow-x:auto;padding:10px 0}
-button{font:800 14px Nunito,sans-serif;border:0;border-radius:8px;padding:8px 12px;background:var(--y);color:#000;cursor:pointer;white-space:nowrap}
-button.on{background:var(--red);color:#fff}
-h2{background:var(--red);color:#fff;padding:6px 12px;margin:10px 0;font-size:22px}
-.r{display:flex;gap:10px;align-items:center;background:var(--card);padding:10px;border-bottom:1px solid #8884}.r span{flex:1}.r b{white-space:nowrap}
-#cart{background:var(--card);padding:12px;margin-top:20px;border:3px solid var(--red)}
-input,textarea,select{width:100%;margin:5px 0;padding:10px;font:inherit;background:var(--bg);color:var(--ink);border:1px solid #8888;border-radius:6px}
-#bar{position:fixed;left:0;right:0;bottom:0;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px));background:#000}#bar button{width:100%;padding:13px}
-
-body{background:repeating-linear-gradient(90deg,var(--bg) 0 70px,rgba(150,90,20,.12) 70px 72px)}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#000;z-index:10}
-header{text-align:center;color:#000;background:repeating-conic-gradient(from 0deg at 50% 40%,#ffd21c 0 10deg,#ffbf0f 10deg 20deg);padding:20px 16px;border-bottom:8px solid var(--red)}
-header img{margin:0 auto 10px!important;width:170px!important;border-radius:50%!important;border:6px solid var(--red)}
-h1{font-size:40px;color:var(--red);text-shadow:2px 2px 0 #fff}header p{color:#000;font-weight:800}
-nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:#000;margin:0 -12px;padding:10px 12px}
-nav button{border-radius:99px;padding:10px 16px}
-h2{text-align:center;border-radius:6px;transform:rotate(-1deg);box-shadow:0 5px 0 #000;font-size:26px;margin:16px 0}
-.r{border:3px solid var(--red);border-radius:16px;margin-bottom:10px;box-shadow:0 4px 0 rgba(0,0,0,.25)}
-.r span{font-weight:800}.r>b:first-of-type{background:var(--y);color:#000;padding:4px 10px;border-radius:6px;transform:rotate(-2deg);font:18px 'Lilita One',sans-serif}
-.r button{min-width:36px;height:36px;border-radius:50%;background:var(--red);color:#fff;font-size:20px;padding:0}
-.r em{display:block;font:normal 20px 'Lilita One',sans-serif;color:var(--red)}
-#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
-#list .r{flex-wrap:wrap;justify-content:center;align-content:space-between;text-align:center;margin:0}#list .r span{flex:1 0 100%}
-#cart{border-radius:16px}#send{width:100%;padding:14px;font-size:17px;background:#128c4a}
-#bar button{border-radius:99px;font-size:17px}
-
-:root{--bg:#fff3e6;--card:#fff;--ink:#2b1020;--red:#e8431f;--y:#ffb627;--deep:#4a0d35}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1d0b17;--card:#34152a;--ink:#fff3e6}}
-:root[data-theme=dark]{--bg:#1d0b17;--card:#34152a;--ink:#fff3e6}
-body{background:var(--bg)}body::before,nav,#bar{background:var(--deep)}
-header{text-align:center;background:linear-gradient(150deg,#4a0d35,#a3153f 55%,#e8431f);padding:38px 16px;border:0;border-radius:0 0 32px 32px}
-h1{font-size:clamp(38px,12vw,60px);color:#ffcf4a;text-shadow:0 4px 0 rgba(0,0,0,.35)}header p{color:#fff}
-nav{margin:10px -4px;border-radius:99px}nav button{background:transparent;color:#fff}nav button.on{background:var(--y);color:#2b1020}
-h2{background:var(--deep);color:#ffcf4a;box-shadow:none;transform:none;border-radius:99px}
-.r{border:0;border-top:6px solid var(--red);box-shadow:0 6px 16px rgba(74,13,53,.16)}
-.r em{color:var(--red)}#cart{border-color:var(--y)}
+*{box-sizing:border-box}body{margin:0;background:#130906;color:#fff;font:600 14px Nunito,sans-serif;padding-bottom:96px}
+button{font:800 14px Nunito,sans-serif;border:0;border-radius:10px;padding:10px 12px;background:#ffc814;color:#200;cursor:pointer}
+main,header,#drop,#page{max-width:640px;margin:0 auto}main{padding:0 10px}
+header{display:flex;align-items:center;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px;background:#0b0503}
+header img{height:84px;max-width:65%;object-fit:contain}#menu,#cartbtn{background:none;color:#ffc814;font-size:30px;padding:4px;position:relative}
+#count{position:absolute;top:-2px;right:-6px;background:#d8121b;color:#fff;border-radius:99px;font-size:12px;padding:1px 7px}
+#drop,#page{background:#24130d;border:2px solid #ffc814;border-radius:14px;padding:10px}#drop{display:grid;grid-template-columns:1fr 1fr;gap:6px}#drop[hidden],#page[hidden]{display:none}
+#ban{margin-top:4px}#win{overflow:hidden;border-radius:16px;border:2px solid #b3121a;transition:height .5s}#track{display:flex;align-items:flex-start;transition:transform .7s}#track img{flex:0 0 100%;width:100%}
+#dots{text-align:center}#dots i{display:inline-block;width:8px;height:8px;margin:5px 3px;border-radius:9px;background:#777}#dots i.on{width:22px;background:#ffc814}
+nav{display:flex;gap:7px;overflow-x:auto;padding:10px 0;position:sticky;top:0;background:#130906;z-index:5}
+nav button{flex:0 0 78px;background:#241a16;color:#fff;border:1px solid #fff2;padding:6px 3px;font-size:12px}nav button.on{background:#ffc814;color:#200}nav img{width:100%;border-radius:8px;display:block}
+h2{font:400 28px 'Lilita One',sans-serif;text-align:center;margin:10px auto 14px}#head{background:#c8141c;width:max-content;max-width:100%;padding:4px 30px;border-radius:8px;transform:rotate(-1.5deg);color:#ffd21c}
+#list,#items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}@media(max-width:340px){#list,#items{grid-template-columns:1fr 1fr}}
+.r{display:flex;flex-direction:column;align-items:center;text-align:center;background:#fdf3dc;color:#1c0d08;border-radius:14px;border:2px solid #ffc814;padding:0 5px 8px;gap:5px;overflow-wrap:anywhere}
+.r em{background:#c8141c;color:#fff;font:400 15px 'Lilita One',sans-serif;border-radius:0 0 8px 8px;padding:2px 14px}.r>span{font-weight:800;font-size:12.5px;padding-top:4px}.r img{width:100%;margin-top:auto;border-radius:8px}
+.r small{font-weight:600;opacity:.75}.q{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center}.q b{background:#c8141c;color:#fff;border-radius:99px;padding:4px 9px;white-space:nowrap}.q i{font-style:normal;font-weight:800}
+.q button{width:30px;height:30px;border-radius:50%;padding:0;font-size:20px}
+#cart{background:#24130d;border:2px solid #ffc814;border-radius:16px;padding:10px;margin-top:20px}#items p{grid-column:1/-1}
+input,textarea,select{width:100%;margin:5px 0;padding:11px;font:inherit;border:0;border-radius:8px;background:#fdf3dc;color:#1c0d08}
+#send{width:100%;padding:14px;font-size:17px}#msg a{color:#ffc814}
+#bar{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:#0b0503;border-top:4px solid #c8141c;z-index:6}
+#total{color:#ffc814;font-size:20px;display:block}#bar button{border-radius:99px;font-size:18px;padding:14px 26px}
 </style>
-<style>
-#top{background:#000;padding:8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-#top a{font:800 14px Nunito,sans-serif;border-radius:8px;padding:8px 12px;background:var(--y);color:#000;text-decoration:none}
-#drop,#page{max-width:640px;margin:8px auto;padding:12px;background:var(--card);border-radius:12px}
-#drop{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto;overscroll-behavior:contain}#drop button{flex:none;padding:12px}
-#drop[hidden],#page[hidden]{display:none}
-</style>
-<div id="top"><a href="https://papaszingeria.github.io/papas-zingeria-/">Home</a><button data-h="cats">Dishes Category ▾</button><button data-h="career">Career</button><button data-h="rider">Rider Registration</button><button data-h="about">About Us</button></div>
+<header><button id="menu" data-h="cats" aria-label="Menu">☰</button><img id="logo" alt="Papa’s Zingeria"><button id="cartbtn" data-go aria-label="Cart">🛒<span id="count">0</span></button></header>
 <div id="drop" hidden></div><div id="page" hidden></div>
-<header><h1>Papa’s Zingeria</h1><p>Taste Good Feel Good. Rozana 4 PM se 5 AM, delivery available.</p></header>
-<main><nav id="nav"></nav><h2 id="head"></h2><div id="list"></div>
-<section id="cart"><h2>Aap ka order</h2><div id="items"></div>
-<select id="type"><option>Delivery</option><option>Restaurant se pickup</option></select>
-<input id="name" placeholder="Naam"><input id="phone" type="tel" placeholder="Mobile number"><input id="addr" placeholder="Delivery address">
-<textarea id="note" placeholder="Khaas hidayat (maslan soupy ya dry, flavour)"></textarea>
-<p>Payment: cash. Delivery charges aur final bill WhatsApp par confirm hoga.</p>
-<button id="send" class="on">Order bhejein</button><p id="msg" role="alert"></p></section>
-<p>R1/174 Foodpanda House, North Karachi, Sector 5D, Eidgah Ground<br>0313-2748260</p></main>
-<div id="bar"><button onclick="document.getElementById('cart').scrollIntoView()" id="total"></button></div>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="menu.js?v=2"></script>
+<main><div id="ban" hidden><div id="win"><div id="track"></div></div><div id="dots"></div></div><nav id="nav"></nav><h2 id="head"></h2><div id="list"></div>
+<section id="cart"><h2>Your Order</h2><div id="items"></div>
+<select id="type"><option>Delivery</option><option>Pickup from restaurant</option></select>
+<input id="name" placeholder="Your name"><input id="phone" type="tel" placeholder="Mobile number"><input id="addr" placeholder="Delivery address">
+<textarea id="note" placeholder="Special instructions (e.g. soupy or dry, flavour)"></textarea>
+<p id="pay"></p><button id="send">Place Order</button><p id="msg" role="alert"></p></section>
+<p>Taste Good Feel Good. Open daily 4 PM to 5 AM.<br>R1/174 Foodpanda House, North Karachi, Sector 5D, Eidgah Ground<br>0313-2748260</p></main>
+<div id="bar"><div>🛒 Your Order<b id="total"></b></div><button data-go>🍴 Order Now →</button></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="images.js"></script><script src="menu.js?v=3"></script>
 <script>
 const $=i=>document.getElementById(i),C={};
 const items=ITEMS;
 const all=Object.values(items).flat();
 let cat="Deals",liveData={};
 const desc=x=>x.d?`<small style="display:block;font-weight:500;opacity:.8">${x.d.replace(/[&<>]/g,c=>`&#${c.charCodeAt(0)};`)}</small>`:"";
-const row=x=>{const i=all.indexOf(x),q=C[i]||0;if(x.off)return`<div class="r"><span>${x.n}${desc(x)}</span><i>Sold out</i></div>`;return`<div class="r"><span>${x.n.replace(/^(Deal \d+): /,"<em>$1</em>")}${desc(x)}</span><b>Rs. ${x.p}</b>${q?`<button data-i="${i}" data-d="-1" aria-label="Kam karein">−</button><b>${q}</b>`:""}<button data-i="${i}" data-d="1" aria-label="Add">+</button></div>`};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
+const FREE=()=>Date.now()>=Date.parse("2027-01-01T00:00:00+05:00")&&Date.now()<Date.parse("2027-01-04T05:00:00+05:00");
+const pic=x=>{const d=x.k.match(/^Deal ([123]):/);if(d&&x.n==x.k)return IMG["d"+d[1]];const c=Object.keys(ITEMS).find(k=>ITEMS[k].includes(x));return IMG[c]||IMG.Burgeriya};
+const row=x=>{const i=all.indexOf(x),q=C[i]||0,n=esc(x.n).replace(/^(Deal \d+): /,"<em>$1</em><br>");return`<div class="r"><span>${n}${desc(x)}</span><img src="${pic(x)}" alt="">${x.off?"<b>Sold out</b>":`<div class="q"><b>Rs. ${x.p}</b>${q?`<button data-i="${i}" data-d="-1" aria-label="Remove one">−</button><i>${q}</i>`:""}<button data-i="${i}" data-d="1" aria-label="Add">+</button></div>`}</div>`};
 function draw(){
 const cats=Object.keys(ITEMS).filter(k=>ITEMS[k].some(x=>!x.hide));if(!cats.includes(cat))cat=cats[0]||"";
-$("nav").innerHTML=cats.map(k=>`<button data-c="${k}" class="${k==cat?"on":""}">${k}</button>`).join("");
-$("head").textContent=cat;$("list").innerHTML=(items[cat]||[]).filter(x=>!x.hide).map(row).join("");
+$("nav").innerHTML=cats.map(k=>`<button data-c="${k}" class="${k==cat?"on":""}"><img src="${IMG[k]||IMG.Burgeriya}" alt="">${k}</button>`).join("");
+$("head").textContent=cat=="Deals"?"Special Deals":cat;$("list").innerHTML=(items[cat]||[]).filter(x=>!x.hide).map(row).join("");
 const picked=all.filter((x,i)=>C[i]);const t=picked.reduce((s,x)=>s+x.p*C[all.indexOf(x)],0);
-$("items").innerHTML=picked.map(row).join("")||"<p>Cart khali hai. + daba kar item add karein.</p>";
-$("total").textContent=`Order dekhein: Rs. ${t}`;return{picked,t}}
-document.addEventListener("click",e=>{const d=e.target.dataset;if(d.c){cat=d.c;const s=$("nav").scrollLeft;draw();$("nav").scrollLeft=s}if(d.i){C[d.i]=Math.max(0,(C[d.i]||0)+ +d.d);const s=$("nav").scrollLeft;draw();$("nav").scrollLeft=s}});
+$("items").innerHTML=picked.map(row).join("")||"<p>Your cart is empty. Tap + to add items.</p>";
+$("total").textContent=`Rs. ${t}`;$("count").textContent=picked.reduce((s,x)=>s+C[all.indexOf(x)],0);
+$("pay").textContent=`Cash payment. ${FREE()&&$("type").selectedIndex==0?"Free delivery on website orders.":"Any delivery charges are confirmed on WhatsApp."}`;return{picked,t}}
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;const d=t.dataset;if("go" in d)$("cart").scrollIntoView();if(d.c){cat=d.c;const s=$("nav").scrollLeft;draw();$("nav").scrollLeft=s}if(d.i){C[d.i]=Math.max(0,(C[d.i]||0)+ +d.d);const s=$("nav").scrollLeft;draw();$("nav").scrollLeft=s}});
+$("type").onchange=()=>draw();
 $("send").onclick=()=>{const{picked,t}=draw(),v=i=>$(i).value.trim(),del=$("type").selectedIndex==0;
-if(!picked.length||!v("name")||!v("phone")||(del&&!v("addr"))){$("msg").textContent="Item, naam, mobile number aur delivery ke liye address zaroor likhein.";return}
+if(!picked.length||!v("name")||!v("phone")||(del&&!v("addr"))){$("msg").textContent="Please add an item, your name, mobile number and, for delivery, your address.";return}
 $("msg").textContent="";
-const text=["Papa’s Zingeria order",...picked.map(x=>`${C[all.indexOf(x)]} x ${x.n} = Rs. ${x.p*C[all.indexOf(x)]}`),`Total: Rs. ${t} (delivery charges alag)`,$("type").value,v("name"),v("phone"),del?v("addr"):"",v("note")].filter(Boolean).join("\n");
-$("send").disabled=true;$("msg").textContent="Order bheja ja raha hai…";
+const text=["Papa’s Zingeria order",...picked.map(x=>`${C[all.indexOf(x)]} x ${x.n} = Rs. ${x.p*C[all.indexOf(x)]}`),`Total: Rs. ${t}${del?(FREE()?" (free delivery)":" (delivery charges extra)"):""}`,$("type").value,v("name"),v("phone"),del?v("addr"):"",v("note")].filter(Boolean).join("\n");
+$("send").disabled=true;$("msg").textContent="Sending your order…";
 const ref=db.collection("orders").doc();
 ref.set({items:picked.map(x=>({n:x.n,q:C[all.indexOf(x)],p:x.p})),total:t,type:$("type").value,name:v("name"),phone:v("phone"),addr:del?v("addr"):"",note:v("note"),status:"new",at:firebase.firestore.FieldValue.serverTimestamp()}).then(()=>{
 const id=ref.id.slice(0,6).toUpperCase();
-fetch(`https://ntfy.sh/papas-orders-8ae022fa33ddf334?title=${encodeURIComponent("Naya order!")}&priority=5&tags=bell&click=${encodeURIComponent(new URL("admin.html",location.href).href)}`,{method:"POST",body:`Order #${id}, Rs. ${t}. Admin panel check karein.`,keepalive:true}).catch(()=>{});
+fetch(`https://ntfy.sh/papas-orders-8ae022fa33ddf334?title=${encodeURIComponent("New order!")}&priority=5&tags=bell&click=${encodeURIComponent(new URL("admin.html",location.href).href)}`,{method:"POST",body:`Order #${id}, Rs. ${t}. Check the admin panel.`,keepalive:true}).catch(()=>{});
 for(const k in C)delete C[k];draw();
-$("msg").innerHTML=`Order #${id} mil gaya. <a href="https://wa.me/923132748260?text=${encodeURIComponent("Order #"+id+"\n"+text)}">WhatsApp par bhi bhejein</a>`;
-}).catch(()=>{$("msg").textContent="Order nahi gaya. Dobara koshish karein ya 0313-2748260 par WhatsApp karein."}).finally(()=>{$("send").disabled=false})};
+$("msg").innerHTML=`Order #${id} received. <a href="https://wa.me/923132748260?text=${encodeURIComponent("Order #"+id+"\n"+text)}">Also send it on WhatsApp</a>`;
+}).catch(()=>{$("msg").textContent="Order not sent. Try again or WhatsApp 0313-2748260."}).finally(()=>{$("send").disabled=false})};
 /*m*/db.doc("menu/live").onSnapshot(d=>{const o=d.data()||{};liveData=o;sync(o,all);all.forEach((x,i)=>{const e=o[x.k]||{};x.base??=x.p;x.p=e.p??x.base;x.off=!!e.off;x.d=e.d||"";x.hide=!!e.hide;if(x.off||x.hide)delete C[i]});draw()});
 draw();
 
 const pages={
-career:`<h2>Career</h2><p>Hamari team join karna chahte hain? WhatsApp par apna naam, kaam aur tajurba bhejein.</p><p><a href="https://wa.me/923132748260?text=${encodeURIComponent("Assalam o Alaikum, mujhe job ke liye apply karna hai.")}">WhatsApp par apply karein</a></p>`,
-rider:`<h2>Rider Registration</h2><input id="rn" placeholder="Naam"><input id="rp" type="tel" placeholder="Mobile number"><input id="ra" placeholder="Aap ka area"><select id="rb"><option>Bike hai</option><option>Bike nahi hai</option></select><button data-h="apply">WhatsApp par bhejein</button><p id="rm" role="alert"></p>`,
-about:`<h2>About Us</h2><p>Papa’s Zingeria: Taste Good Feel Good. Rozana 4 PM se 5 AM, delivery available.</p><p>R1/174 Foodpanda House, North Karachi, Sector 5D, Eidgah Ground<br>0313-2748260</p>`};
+career:`<h2>Career</h2><p>Want to join our team? Send your name, role and experience on WhatsApp.</p><p><a href="https://wa.me/923132748260?text=${encodeURIComponent("Hello, I would like to apply for a job.")}">Apply on WhatsApp</a></p>`,
+rider:`<h2>Rider Registration</h2><input id="rn" placeholder="Name"><input id="rp" type="tel" placeholder="Mobile number"><input id="ra" placeholder="Your area"><select id="rb"><option>I have a bike</option><option>I do not have a bike</option></select><button data-h="apply">Send on WhatsApp</button><p id="rm" role="alert"></p>`,
+about:`<h2>About Us</h2><p>Papa’s Zingeria: Taste Good Feel Good. Open daily 4 PM to 5 AM, delivery available.</p><p>R1/174 Foodpanda House, North Karachi, Sector 5D, Eidgah Ground<br>0313-2748260</p>`};
 const extra="Kids Paradise";
 document.addEventListener("click",e=>{const b=e.target.closest("[data-h],[data-m]");if(!b)return;const h=b.dataset.h,m=b.dataset.m;
-if(h=="apply"){const v=i=>$(i).value.trim();if(!v("rn")||!v("rp")||!v("ra")){$("rm").textContent="Naam, number aur area zaroor likhein.";return}
+if(h=="apply"){const v=i=>$(i).value.trim();if(!v("rn")||!v("rp")||!v("ra")){$("rm").textContent="Please enter your name, number and area.";return}
 location.href="https://wa.me/923132748260?text="+encodeURIComponent(["Rider Registration",v("rn"),v("rp"),v("ra"),$("rb").value].join("\n"));return}
 if(h=="cats"){const open=$("drop").hidden;$("page").hidden=true;$("drop").hidden=!open;
-$("drop").innerHTML=[...new Set([...Object.keys(ITEMS),extra])].filter(k=>{const g=liveData["cat:"+k];return ITEMS[k]?.some(x=>!x.hide)||(g?!g.gone:!ITEMS[k]?.length)}).map(k=>`<button data-m="${k}">${k}</button>`).join("");return}
+$("drop").innerHTML=[...new Set([...Object.keys(ITEMS),extra])].filter(k=>{const g=liveData["cat:"+k];return ITEMS[k]?.some(x=>!x.hide)||(g?!g.gone:!ITEMS[k]?.length)}).map(k=>`<button data-m="${k}">${k}</button>`).join("")+'<button data-h="career">Career</button><button data-h="rider">Rider Registration</button><button data-h="about">About Us</button>';return}
 $("drop").hidden=true;
 if(h){$("page").innerHTML=pages[h];$("page").hidden=false;return}
 $("page").hidden=true;
-if(!ITEMS[m]?.some(x=>!x.hide)){$("page").innerHTML=`<h2>${m}</h2><p>Jald aa raha hai.</p>`;$("page").hidden=false;return}
+if(!ITEMS[m]?.some(x=>!x.hide)){$("page").innerHTML=`<h2>${m}</h2><p>Coming soon.</p>`;$("page").hidden=false;return}
 cat=m;draw();$("head").scrollIntoView({block:"center"})});
 </script>
-<script src="banner.js"></script>
+<script src="banner.js?v=3"></script>
