@@ -36,7 +36,7 @@ if(d.s)db.doc("orders/"+d.id).update({status:d.s}).catch(fail);
 if(d.save){const p=+$("p"+d.save).value,x=all[d.save];if(p>0&&confirm(`${x.n}: Rs. ${p} save karein?`))save(x,{p})}
 if(d.c){mcat=d.c;document.activeElement.blur();draw()}
 if(d.add){const n=$("nn").value.replace(/[<>]/g,"").trim(),p=+$("np").value,typed=$("nk").value.replace(/[<>"]/g,"").trim(),cat=typed?(Object.keys(ITEMS).find(k=>k.toLowerCase()==typed.toLowerCase())||typed):$("nc").value;
-if(!n||!(p>0))alert("Naam aur price likhein.");else if(all.some(x=>x.n.toLowerCase()==n.toLowerCase()))alert("Is naam ka product pehle se hai.");else{save({n},{p,cat,hide:false});$("nk").value=$("nn").value=$("np").value="";mcat=cat;draw();alert(`${n} add ho gaya: ${cat}`)}}
+if(typed&&!n&&!p){save({n:"cat:"+cat},{newcat:cat});mcat=cat;$("nk").value="";draw();alert(`${cat} category ban gayi. Ab is mein item add karein.`)}else if(!n||!(p>0))alert("Naam aur price likhein.");else if(all.some(x=>x.n.toLowerCase()==n.toLowerCase()))alert("Is naam ka product pehle se hai.");else{save({n},{p,cat,hide:false});$("nk").value=$("nn").value=$("np").value="";mcat=cat;draw();alert(`${n} add ho gaya: ${cat}`)}}
 if(d.del){const x=all[d.del],hide=!live[x.n]?.hide;if(!hide||confirm(`${x.n} ko menu se hatayein?`))save(x,{hide})}
 if(d.off){const x=all[d.off];save(x,{off:!live[x.n]?.off})}});
 setInterval(()=>{if(!auth.currentUser||!orders.some(o=>o.status=="new")){level=tick=0;return}level=Math.min(1,level+.1);beep(level);if(++tick%5==0)notify()},3000);

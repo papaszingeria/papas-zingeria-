@@ -13,4 +13,4 @@ const ITEMS={};for(const k in M)ITEMS[k]=M[k].split("|").map((t,i)=>{const c=t.l
 firebase.initializeApp({apiKey:"AIzaSyDo_wS5D9maMKFRFzrhsPBx9pZxSG0wJ6c",authDomain:"papas-zingeria.firebaseapp.com",projectId:"papas-zingeria",storageBucket:"papas-zingeria.firebasestorage.app",messagingSenderId:"932642830975",appId:"1:932642830975:web:b91de63127e0649dbe5d4a"});
 const db=firebase.firestore();
 db.settings({experimentalForceLongPolling:true,merge:true});
-function sync(live,all){for(const n in live){const e=live[n];if(e.cat&&!all.some(x=>x.n==n)){const x={n,p:e.p};(ITEMS[e.cat]??=[]).push(x);all.push(x)}}}
+function sync(live,all){for(const n in live){const e=live[n];if(e.newcat)ITEMS[e.newcat]??=[];if(e.cat&&!all.some(x=>x.n==n)){const x={n,p:e.p};(ITEMS[e.cat]??=[]).push(x);all.push(x)}}}
