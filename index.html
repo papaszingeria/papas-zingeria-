@@ -82,6 +82,7 @@ ref.set({items:picked.map(x=>({n:x.n,q:C[all.indexOf(x)],p:x.p})),total:t,type:$
 const id=ref.id.slice(0,6).toUpperCase();for(const k in C)delete C[k];draw();
 $("msg").innerHTML=`Order #${id} mil gaya. <a href="https://wa.me/923132748260?text=${encodeURIComponent("Order #"+id+"\n"+text)}">WhatsApp par bhi bhejein</a>`;
 }).catch(()=>{$("msg").textContent="Order nahi gaya. Dobara koshish karein ya 0313-2748260 par WhatsApp karein."}).finally(()=>{$("send").disabled=false})};
-db.doc("menu/live").onSnapshot(d=>{const o=d.data()||{};sync(o,all);all.forEach((x,i)=>{const e=o[x.n]||{};x.base??=x.p;x.p=e.p??x.base;x.off=!!e.off;x.d=e.d||"";x.hide=!!e.hide;if(x.off||x.hide)delete C[i]});draw()});
+/*m*/db.doc("menu/live").onSnapshot(d=>{const o=d.data()||{};sync(o,all);all.forEach((x,i)=>{const e=o[x.n]||{};x.base??=x.p;x.p=e.p??x.base;x.off=!!e.off;x.d=e.d||"";x.hide=!!e.hide;if(x.off||x.hide)delete C[i]});draw()});
 draw();
 </script>
+<script src="banner.js"></script>
