@@ -47,6 +47,14 @@ h2{background:var(--deep);color:#ffcf4a;box-shadow:none;transform:none;border-ra
 .r{border:0;border-top:6px solid var(--red);box-shadow:0 6px 16px rgba(74,13,53,.16)}
 .r em{color:var(--red)}#cart{border-color:var(--y)}
 </style>
+<style>
+#top{background:#000;padding:8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+#drop,#page{max-width:640px;margin:8px auto;padding:12px;background:var(--card);border-radius:12px}
+#drop{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}#drop b{flex:1 0 100%;text-align:center}
+#drop[hidden],#page[hidden]{display:none}
+</style>
+<div id="top"><button data-h="home">Home ▾</button><button data-h="career">Career</button><button data-h="rider">Rider Registration</button><button data-h="about">About Us</button></div>
+<div id="drop" hidden></div><div id="page" hidden></div>
 <header><h1>Papa’s Zingeria</h1><p>Taste Good Feel Good. Rozana 4 PM se 5 AM, delivery available.</p></header>
 <main><nav id="nav"></nav><h2 id="head"></h2><div id="list"></div>
 <section id="cart"><h2>Aap ka order</h2><div id="items"></div>
@@ -66,8 +74,9 @@ let cat="Deals";
 const desc=x=>x.d?`<small style="display:block;font-weight:500;opacity:.8">${x.d.replace(/[&<>]/g,c=>`&#${c.charCodeAt(0)};`)}</small>`:"";
 const row=x=>{const i=all.indexOf(x),q=C[i]||0;if(x.off)return`<div class="r"><span>${x.n}${desc(x)}</span><i>Sold out</i></div>`;return`<div class="r"><span>${x.n.replace(/^(Deal \d+): /,"<em>$1</em>")}${desc(x)}</span><b>Rs. ${x.p}</b>${q?`<button data-i="${i}" data-d="-1" aria-label="Kam karein">−</button><b>${q}</b>`:""}<button data-i="${i}" data-d="1" aria-label="Add">+</button></div>`};
 function draw(){
-$("nav").innerHTML=Object.keys(ITEMS).filter(k=>ITEMS[k].some(x=>!x.hide)).map(k=>`<button data-c="${k}" class="${k==cat?"on":""}">${k}</button>`).join("");
-$("head").textContent=cat;$("list").innerHTML=items[cat].filter(x=>!x.hide).map(row).join("");
+const cats=Object.keys(ITEMS).filter(k=>ITEMS[k].some(x=>!x.hide));if(!cats.includes(cat))cat=cats[0]||"";
+$("nav").innerHTML=cats.map(k=>`<button data-c="${k}" class="${k==cat?"on":""}">${k}</button>`).join("");
+$("head").textContent=cat;$("list").innerHTML=(items[cat]||[]).filter(x=>!x.hide).map(row).join("");
 const picked=all.filter((x,i)=>C[i]);const t=picked.reduce((s,x)=>s+x.p*C[all.indexOf(x)],0);
 $("items").innerHTML=picked.map(row).join("")||"<p>Cart khali hai. + daba kar item add karein.</p>";
 $("total").textContent=`Order dekhein: Rs. ${t}`;return{picked,t}}
@@ -79,10 +88,28 @@ const text=["Papa’s Zingeria order",...picked.map(x=>`${C[all.indexOf(x)]} x $
 $("send").disabled=true;$("msg").textContent="Order bheja ja raha hai…";
 const ref=db.collection("orders").doc();
 ref.set({items:picked.map(x=>({n:x.n,q:C[all.indexOf(x)],p:x.p})),total:t,type:$("type").value,name:v("name"),phone:v("phone"),addr:del?v("addr"):"",note:v("note"),status:"new",at:firebase.firestore.FieldValue.serverTimestamp()}).then(()=>{
-const id=ref.id.slice(0,6).toUpperCase();for(const k in C)delete C[k];draw();
+const id=ref.id.slice(0,6).toUpperCase();
+fetch(`https://ntfy.sh/papas-orders-8ae022fa33ddf334?title=${encodeURIComponent("Naya order!")}&priority=5&tags=bell&click=${encodeURIComponent(new URL("admin.html",location.href).href)}`,{method:"POST",body:`Order #${id}, Rs. ${t}. Admin panel check karein.`,keepalive:true}).catch(()=>{});
+for(const k in C)delete C[k];draw();
 $("msg").innerHTML=`Order #${id} mil gaya. <a href="https://wa.me/923132748260?text=${encodeURIComponent("Order #"+id+"\n"+text)}">WhatsApp par bhi bhejein</a>`;
 }).catch(()=>{$("msg").textContent="Order nahi gaya. Dobara koshish karein ya 0313-2748260 par WhatsApp karein."}).finally(()=>{$("send").disabled=false})};
 /*m*/db.doc("menu/live").onSnapshot(d=>{const o=d.data()||{};sync(o,all);all.forEach((x,i)=>{const e=o[x.n]||{};x.base??=x.p;x.p=e.p??x.base;x.off=!!e.off;x.d=e.d||"";x.hide=!!e.hide;if(x.off||x.hide)delete C[i]});draw()});
 draw();
+
+const pages={
+career:`<h2>Career</h2><p>Hamari team join karna chahte hain? WhatsApp par apna naam, kaam aur tajurba bhejein.</p><p><a href="https://wa.me/923132748260?text=${encodeURIComponent("Assalam o Alaikum, mujhe job ke liye apply karna hai.")}">WhatsApp par apply karein</a></p>`,
+rider:`<h2>Rider Registration</h2><input id="rn" placeholder="Naam"><input id="rp" type="tel" placeholder="Mobile number"><input id="ra" placeholder="Aap ka area"><select id="rb"><option>Bike hai</option><option>Bike nahi hai</option></select><button data-h="apply">WhatsApp par bhejein</button><p id="rm" role="alert"></p>`,
+about:`<h2>About Us</h2><p>Papa’s Zingeria: Taste Good Feel Good. Rozana 4 PM se 5 AM, delivery available.</p><p>R1/174 Foodpanda House, North Karachi, Sector 5D, Eidgah Ground<br>0313-2748260</p>`};
+const extra="Kids Paradise";
+document.addEventListener("click",e=>{const b=e.target.closest("[data-h],[data-m]");if(!b)return;const h=b.dataset.h,m=b.dataset.m;
+if(h=="apply"){const v=i=>$(i).value.trim();if(!v("rn")||!v("rp")||!v("ra")){$("rm").textContent="Naam, number aur area zaroor likhein.";return}
+location.href="https://wa.me/923132748260?text="+encodeURIComponent(["Rider Registration",v("rn"),v("rp"),v("ra"),$("rb").value].join("\n"));return}
+if(h=="home"){const open=$("drop").hidden;$("page").hidden=true;$("drop").hidden=!open;
+$("drop").innerHTML="<b>Main Menu</b>"+[...new Set([...Object.keys(ITEMS),extra])].filter(k=>k==extra||ITEMS[k].some(x=>!x.hide)).map(k=>`<button data-m="${k}">${k}</button>`).join("");return}
+$("drop").hidden=true;
+if(h){$("page").innerHTML=pages[h];$("page").hidden=false;return}
+$("page").hidden=true;
+if(!ITEMS[m]?.some(x=>!x.hide)){$("page").innerHTML=`<h2>${m}</h2><p>Jald aa raha hai.</p>`;$("page").hidden=false;return}
+cat=m;draw();$("head").scrollIntoView({block:"center"})});
 </script>
 <script src="banner.js"></script>
