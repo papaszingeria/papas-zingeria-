@@ -26,6 +26,29 @@ service cloud.firestore {
       allow update: if request.resource.data.keys().hasOnly(['total'])
         && request.resource.data.total == resource.data.total + 1;
     }
+    // job applications: anyone may send one, only admin may read
+    match /applications/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['name','age','position','email','phone','info','hasCv','deleted','at'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80
+        && request.resource.data.age is number
+        && request.resource.data.position is string && request.resource.data.position.size() <= 80
+        && request.resource.data.email is string && request.resource.data.email.size() <= 100
+        && request.resource.data.phone is string && request.resource.data.phone.size() <= 25
+        && request.resource.data.info is string && request.resource.data.info.size() <= 800
+        && request.resource.data.hasCv is bool
+        && request.resource.data.deleted == false
+        && request.resource.data.at == request.time;
+      allow read, update, delete: if admin();
+    }
+    match /cvs/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['name','data'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 100
+        && request.resource.data.data is string && request.resource.data.data.size() < 950000;
+      allow read, delete: if admin();
+    }
+    match /counters/jobs {
+      allow read, write: if admin();
+    }
     match /orders/{id} {
       allow create: if request.resource.data.keys().hasOnly(['items','total','type','name','phone','addr','note','status','at'])
         && request.resource.data.status == 'new'

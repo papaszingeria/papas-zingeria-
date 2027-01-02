@@ -60,8 +60,11 @@ footer{max-width:960px;margin:36px auto 0}
 .state{display:flex;align-items:center;justify-content:center;gap:6px;color:#777}.state em{flex:none;width:16px;height:16px;border-radius:50%;background:currentColor;box-shadow:0 0 9px currentColor}
 #lcdt{font:400 21px 'Lilita One',sans-serif;letter-spacing:1px;border:2px solid currentColor;border-radius:99px;padding:0 10px;box-shadow:0 0 9px currentColor,inset 0 0 6px currentColor;text-shadow:0 0 8px currentColor}
 .ord{display:flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid #e0141c;border-radius:99px;padding:3px 6px;box-shadow:0 0 7px #e0141c88}.ord i{color:#ffc814;font-size:15px}.ord b{color:#ffc814;font-size:20px;border-left:1px solid #ffc814;padding-left:7px}
-#lcd [hidden]{display:none}
+#lcd [hidden]{display:none}#lcd .side[hidden]+.mid{border-left:0}#lcd .mid:has(+.side[hidden]){border-right:0}
 @media(max-width:350px){#lcdt{font-size:17px}.ord small{font-size:8px}}
+#cv{position:fixed;inset:0;z-index:15;background:#130906;overflow-y:auto;padding:14px}#cv[hidden]{display:none}
+.cvbox{max-width:520px;margin:0 auto;background:#24130d;border:2px solid #ffc814;border-radius:18px;padding:14px}.cvback{background:#fff2;color:#fff}
+.file{display:block;border:2px dashed #ffc814;border-radius:10px;padding:10px;margin:6px 0}#jm{color:#ffc814}
 </style>
 <header><button id="menu" data-h="cats" aria-label="Menu">☰</button><img id="logo" alt="Papa’s Zingeria"><button id="cartbtn" data-go aria-label="Cart">🛒<span id="count">0</span></button></header>
 <div id="lcd" role="status"><span class="tag">WEBSITE STATUS</span>
@@ -85,6 +88,12 @@ footer{max-width:960px;margin:36px auto 0}
 <textarea id="note" placeholder="Special instructions (e.g. soupy or dry, flavour)"></textarea>
 <p id="pay"></p><button id="send" class="wide">Place Order</button><button id="backcart" class="wide back">Back to cart</button><p id="msg" role="alert"></p></div>
 <div id="s-done" hidden><h2>Thank You!</h2><p id="done"></p><button class="wide" data-close>Close</button></div></div></div>
+<div id="cv" hidden><div class="cvbox"><button class="cvback" type="button">← Back</button><h2>CV Submission</h2>
+<form id="cvf"><input id="jn" placeholder="Full name" maxlength="80" required><input id="jg" type="number" placeholder="Age" min="1" max="99" required>
+<input id="jp" placeholder="Position you are applying for" maxlength="80" required><input id="je" type="email" placeholder="Email" maxlength="100" required>
+<input id="jc" type="tel" placeholder="Contact number" maxlength="25" required><textarea id="ji" rows="3" placeholder="Additional info (optional)" maxlength="800"></textarea>
+<label class="file">Upload CV (PDF, Word or photo)<input id="jf" type="file" accept=".pdf,.doc,.docx,image/*"></label>
+<button id="jsend" class="wide">Submit</button></form><p id="jm" role="alert"></p></div></div>
 <div id="bar"><i class="fa-solid fa-cart-shopping"></i><div>Your Order<b id="total"></b></div><button data-go><i class="fa-solid fa-utensils"></i> Order Now →</button></div>
 <script crossorigin="anonymous" src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script crossorigin="anonymous" src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="images.js"></script><script src="menu.js?v=6"></script>
 <script>
@@ -153,6 +162,23 @@ const ping=()=>{if(document.visibilityState=="visible")db.doc("presence/"+vid).s
 ping();setInterval(ping,60000);document.addEventListener("visibilitychange",ping);
 try{const day=new Date().toDateString();if(localStorage.counted!=day){db.doc("counters/visitors").set({total:firebase.firestore.FieldValue.increment(1)},{merge:true}).then(()=>localStorage.counted=day).catch(()=>{})}}catch{}
 
+// job applications
+const cvShow=()=>{$("cv").hidden=location.hash!="#career"};addEventListener("hashchange",cvShow);cvShow();
+document.querySelector(".cvback").onclick=()=>{history.replaceState(null,"",location.pathname+location.search);cvShow()};
+const asData=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});
+const photoData=f=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{let w=Math.min(1400,im.width),q=.85,u;do{const c=document.createElement("canvas");c.width=w;c.height=Math.round(im.height*w/im.width);const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);u=c.toDataURL("image/jpeg",q);w=Math.round(w*.85);q-=.05}while(u.length>900000);URL.revokeObjectURL(im.src);ok(u)};im.onerror=no;im.src=URL.createObjectURL(f)});
+$("cvf").onsubmit=async e=>{e.preventDefault();const v=i=>$(i).value.trim(),f=$("jf").files[0],say=t=>$("jm").textContent=t;
+if(!v("jn")||!v("jp")||!v("jc"))return say("Please fill in all required fields.");
+const pic=f&&/^image\//.test(f.type);if(f&&!pic&&!/\.(pdf|docx?)$/i.test(f.name))return say("CV must be a PDF, Word file or photo.");
+if(f&&!pic&&f.size>650000)return say("This file is too big (limit 650 KB). Send a smaller PDF or a photo of your CV.");
+$("jsend").disabled=true;say("Sending…");
+try{let data="";if(f){data=pic?await photoData(f):await asData(f);if(!pic)data=data.replace(/^data:[^;]*;/,/\.pdf$/i.test(f.name)?"data:application/pdf;":"data:application/octet-stream;")}
+const ref=db.collection("applications").doc(),batch=db.batch();
+batch.set(ref,{name:v("jn"),age:+v("jg"),position:v("jp"),email:v("je"),phone:v("jc"),info:v("ji"),hasCv:!!f,deleted:false,at:firebase.firestore.FieldValue.serverTimestamp()});
+if(f)batch.set(db.collection("cvs").doc(ref.id),{name:f.name.slice(-100),data});
+await batch.commit();$("cvf").reset();say("Thank you! Your application has been received.")}
+catch{say("Not sent. Please try again or WhatsApp 0313-2748260.")}$("jsend").disabled=false};
+
 const pages={
 career:`<h2>Career</h2><p>Want to join our team? Send your name, role and experience on WhatsApp.</p><p><a href="https://wa.me/923132748260?text=${encodeURIComponent("Hello, I would like to apply for a job.")}">Apply on WhatsApp</a></p>`,
 rider:`<h2>Papa’s Riders</h2><input id="rn" placeholder="Name"><input id="rp" type="tel" placeholder="Mobile number"><input id="ra" placeholder="Your area"><select id="rb"><option>I have a bike</option><option>I do not have a bike</option></select><button data-h="apply">Send on WhatsApp</button><p id="rm" role="alert"></p>`,
@@ -165,6 +191,7 @@ if(h=="cats"){const open=$("drop").hidden;$("page").hidden=true;$("drop").hidden
 const cats=[...new Set([...catList(),...(Object.keys(ITEMS).some(k=>/^kids/i.test(k))?[]:[extra])])].filter(k=>{const g=liveData["cat:"+k];return ITEMS[k]?.some(x=>!x.hide)||(g?!g.gone:!ITEMS[k]?.length)});
 $("drop").innerHTML=`<div><button data-h="home">Home</button><button data-h="dishes">Dishes ▸</button><button data-h="career">Career</button><button data-h="about">About Us</button><button data-h="rider">Papa’s Riders</button></div><div id="sub" hidden>${cats.map(k=>`<button data-m="${k}">${k}</button>`).join("")}</div>`;return}
 if(h=="dishes"){$("sub").hidden=!$("sub").hidden;return}
+if(h=="career"){$("drop").hidden=$("page").hidden=true;location.hash="career";return}
 if(h=="home"){$("drop").hidden=$("page").hidden=true;chosen=false;draw();scrollTo({top:0,behavior:"smooth"});return}
 $("drop").hidden=true;
 if(h){$("page").innerHTML=pages[h];$("page").hidden=false;return}
