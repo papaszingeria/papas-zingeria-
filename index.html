@@ -16,14 +16,22 @@ header img{height:84px;max-width:65%;object-fit:contain}#menu,#cartbtn{backgroun
 nav{display:flex;gap:7px;overflow-x:auto;padding:10px 0;position:sticky;top:0;background:#130906;z-index:5}
 nav button{flex:0 0 78px;background:#241a16;color:#fff;border:1px solid #fff2;padding:6px 3px;font-size:12px}nav button.on{background:#ffc814;color:#200}nav img{width:100%;border-radius:8px;display:block}
 h2{font:400 28px 'Lilita One',sans-serif;text-align:center;margin:10px auto 14px}#head{background:#c8141c;width:max-content;max-width:100%;padding:4px 30px;border-radius:8px;transform:rotate(-1.5deg);color:#ffd21c}
-#list,#items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}@media(max-width:340px){#list,#items{grid-template-columns:1fr 1fr}}
+#list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}@media(max-width:340px){#list{grid-template-columns:1fr 1fr}}
 .r{display:flex;flex-direction:column;align-items:center;text-align:center;background:#fdf3dc;color:#1c0d08;border-radius:14px;border:2px solid #ffc814;padding:0 5px 8px;gap:5px;overflow-wrap:anywhere}
 .r em{background:#c8141c;color:#fff;font:400 15px 'Lilita One',sans-serif;border-radius:0 0 8px 8px;padding:2px 14px}.r>span{font-weight:800;font-size:12.5px;padding-top:4px}.r img{width:100%;margin-top:auto;border-radius:8px}
 .r small{font-weight:600;opacity:.75}.q{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center}.q b{background:#c8141c;color:#fff;border-radius:99px;padding:4px 9px;white-space:nowrap}.q i{font-style:normal;font-weight:800}
 .q button{width:30px;height:30px;border-radius:50%;padding:0;font-size:20px}
-#cart{background:#24130d;border:2px solid #ffc814;border-radius:16px;padding:10px;margin-top:20px}#items p{grid-column:1/-1}
+.ov{position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;padding:14px;z-index:20}.ov[hidden],.ov [hidden]{display:none}
+.bub{position:relative;width:100%;max-width:440px;max-height:88vh;overflow-y:auto;background:#24130d;border:3px solid #ffc814;border-radius:24px;padding:14px;animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+#hello .bub{text-align:center;max-width:340px;padding:24px 16px}#hello img{width:100%;border-radius:12px}
+.x{position:absolute;top:8px;right:8px;width:34px;height:34px;padding:0;border-radius:50%;z-index:1}
+.line{display:flex;align-items:center;gap:8px;border-bottom:1px solid #fff2;padding:10px 0}.line>span{flex:1;min-width:0;overflow-wrap:anywhere}.line small{display:block;opacity:.7}
+.line button{width:30px;height:30px;border-radius:50%;padding:0;font-size:20px}.line b{min-width:64px;text-align:right}
+.sum{display:flex;justify-content:space-between;gap:10px;margin:8px 0}.sum.big{font-size:19px;color:#ffc814;border-top:2px solid #ffc814;padding-top:8px}
+.wide{width:100%;padding:14px;font-size:17px;margin-top:8px}.back{background:#fff2;color:#fff}
 input,textarea,select{width:100%;margin:5px 0;padding:11px;font:inherit;border:0;border-radius:8px;background:#fdf3dc;color:#1c0d08}
-#send{width:100%;padding:14px;font-size:17px}#msg a{color:#ffc814}
+#done a{color:#ffc814}
 #bar{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:#0b0503;border-top:4px solid #c8141c;z-index:6}
 #total{color:#ffc814;font-size:20px;display:block}#bar button{border-radius:99px;font-size:18px;padding:14px 26px}
 .r.hi{outline:4px solid #d8121b;box-shadow:0 0 18px #ffc814}
@@ -31,14 +39,18 @@ input,textarea,select{width:100%;margin:5px 0;padding:11px;font:inherit;border:0
 <header><button id="menu" data-h="cats" aria-label="Menu">☰</button><img id="logo" alt="Papa’s Zingeria"><button id="cartbtn" data-go aria-label="Cart">🛒<span id="count">0</span></button></header>
 <div id="drop" hidden></div><div id="page" hidden></div>
 <main><div id="ban" hidden><div id="win"><div id="track"></div></div><div id="dots"></div></div><nav id="nav"></nav><h2 id="head"></h2><div id="list"></div>
-<section id="cart"><h2>Your Order</h2><div id="items"></div>
+<p>Taste Good Feel Good. Open daily 4 PM to 5 AM.<br>R1/174 Foodpanda House, North Karachi, Sector 5D, Eidgah Ground<br>0313-2748260</p></main>
+<div id="hello" class="ov"><div class="bub"><img id="hlogo" alt="Papa’s Zingeria"><h2>Welcome To Papa’s Zingeria</h2><p>Tap anywhere to continue</p></div></div>
+<div id="cart" class="ov" hidden><div class="bub" role="dialog" aria-modal="true"><button class="x" data-close aria-label="Close">✕</button>
+<div id="s-cart"><h2>Your Cart</h2><div id="items"></div><div id="bill"></div><button id="check" class="wide">Check Out</button></div>
+<div id="s-order" hidden><h2>Your Order</h2><div id="bill2"></div>
 <select id="type"><option>Delivery</option><option>Pickup from restaurant</option></select>
 <input id="name" placeholder="Your name"><input id="phone" type="tel" placeholder="Mobile number"><input id="addr" placeholder="Delivery address">
 <textarea id="note" placeholder="Special instructions (e.g. soupy or dry, flavour)"></textarea>
-<p id="pay"></p><button id="send">Place Order</button><p id="msg" role="alert"></p></section>
-<p>Taste Good Feel Good. Open daily 4 PM to 5 AM.<br>R1/174 Foodpanda House, North Karachi, Sector 5D, Eidgah Ground<br>0313-2748260</p></main>
+<p id="pay"></p><button id="send" class="wide">Place Order</button><button id="backcart" class="wide back">Back to cart</button><p id="msg" role="alert"></p></div>
+<div id="s-done" hidden><h2>Thank You!</h2><p id="done"></p><button class="wide" data-close>Close</button></div></div></div>
 <div id="bar"><div>🛒 Your Order<b id="total"></b></div><button data-go>🍴 Order Now →</button></div>
-<script crossorigin="anonymous" src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script crossorigin="anonymous" src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="images.js"></script><script src="menu.js?v=3"></script>
+<script crossorigin="anonymous" src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script crossorigin="anonymous" src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="images.js"></script><script src="menu.js?v=6"></script>
 <script>
 let ORDER=[];
 const catList=()=>{const r=k=>{const i=ORDER.indexOf(k);return i<0?1e9:i};return Object.keys(ITEMS).sort((a,b)=>r(a)-r(b))};
@@ -61,11 +73,18 @@ const cats=catList().filter(k=>ITEMS[k].some(x=>!x.hide));if(!chosen||!cats.incl
 $("nav").innerHTML=cats.map(k=>`<button data-c="${k}" class="${k==cat?"on":""}"><img src="${IMG[k]||IMG.Burgeriya}" alt="">${k}</button>`).join("");
 $("head").textContent=cat=="Deals"?"Special Deals":cat;$("list").innerHTML=(items[cat]||[]).filter(x=>!x.hide).map(row).join("");
 const picked=all.filter((x,i)=>C[i]);const t=picked.reduce((s,x)=>s+x.p*C[all.indexOf(x)],0);
-$("items").innerHTML=picked.map(row).join("")||"<p>Your cart is empty. Tap + to add items.</p>";
+$("items").innerHTML=picked.map(x=>{const i=all.indexOf(x);return`<div class="line"><span>${esc(x.n)}<small>Rs. ${x.p} each</small></span><button data-i="${i}" data-d="-1" aria-label="Remove one">−</button><i>${C[i]}</i><button data-i="${i}" data-d="1" aria-label="Add one">+</button><b>Rs. ${x.p*C[i]}</b></div>`}).join("")||"<p>Your cart is empty. Tap + to add items.</p>";
+const del=$("type").selectedIndex==0,charge=!del?"Rs. 0 (pickup)":FREE()?"Free":"Confirmed on WhatsApp";
+$("bill").innerHTML=$("bill2").innerHTML=picked.length?`<div class="sum"><span>Price</span><b>Rs. ${t}</b></div><div class="sum"><span>Delivery charges</span><b>${charge}</b></div><div class="sum big"><span>Total bill</span><b>Rs. ${t}${del&&!FREE()?" + delivery":""}</b></div>`:"";
+$("check").hidden=!picked.length;
 $("total").textContent=`Rs. ${t}`;$("count").textContent=picked.reduce((s,x)=>s+C[all.indexOf(x)],0);
 $("pay").textContent=`Cash payment. ${FREE()&&$("type").selectedIndex==0?"Free delivery on website orders.":"Any delivery charges are confirmed on WhatsApp."}`;return{picked,t}}
-document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;const d=t.dataset;if("go" in d)$("cart").scrollIntoView();if(d.c){cat=d.c;chosen=true;const s=$("nav").scrollLeft;draw();$("nav").scrollLeft=s}if(d.i){C[d.i]=Math.max(0,(C[d.i]||0)+ +d.d);const s=$("nav").scrollLeft;draw();$("nav").scrollLeft=s}});
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;const d=t.dataset;if("go" in d)step("cart");if("close" in d)$("cart").hidden=true;if(d.c){cat=d.c;chosen=true;const s=$("nav").scrollLeft;draw();$("nav").scrollLeft=s}if(d.i){C[d.i]=Math.max(0,(C[d.i]||0)+ +d.d);const s=$("nav").scrollLeft;draw();$("nav").scrollLeft=s}});
 $("type").onchange=()=>draw();
+function step(n){$("cart").hidden=false;for(const k of ["cart","order","done"])$("s-"+k).hidden=k!=n;$("msg").textContent="";$("cart").firstElementChild.scrollTop=0}
+$("check").onclick=()=>step("order");$("backcart").onclick=()=>step("cart");
+$("cart").addEventListener("click",e=>{if(e.target==$("cart"))$("cart").hidden=true});
+$("hlogo").src=IMG.logo;$("hello").onclick=()=>$("hello").hidden=true;
 $("send").onclick=()=>{const{picked,t}=draw(),v=i=>$(i).value.trim(),del=$("type").selectedIndex==0;
 if(!picked.length||!v("name")||!v("phone")||(del&&!v("addr"))){$("msg").textContent="Please add an item, your name, mobile number and, for delivery, your address.";return}
 $("msg").textContent="";
@@ -75,8 +94,8 @@ const ref=db.collection("orders").doc();
 ref.set({items:picked.map(x=>({n:x.n,q:C[all.indexOf(x)],p:x.p})),total:t,type:$("type").value,name:v("name"),phone:v("phone"),addr:del?v("addr"):"",note:v("note"),status:"new",at:firebase.firestore.FieldValue.serverTimestamp()}).then(()=>{
 const id=ref.id.slice(0,6).toUpperCase();
 fetch(`https://ntfy.sh/papas-orders-8ae022fa33ddf334?title=${encodeURIComponent("New order!")}&priority=5&tags=bell&click=${encodeURIComponent(new URL("admin.html",location.href).href)}`,{method:"POST",body:`Order #${id}, Rs. ${t}. Check the admin panel.`,keepalive:true}).catch(()=>{});
-for(const k in C)delete C[k];draw();
-$("msg").innerHTML=`Order #${id} received. <a href="https://wa.me/923132748260?text=${encodeURIComponent("Order #"+id+"\n"+text)}">Also send it on WhatsApp</a>`;
+for(const k in C)delete C[k];draw();step("done");
+$("done").innerHTML=`Order #${id} received. <a href="https://wa.me/923132748260?text=${encodeURIComponent("Order #"+id+"\n"+text)}">Also send it on WhatsApp</a>`;
 }).catch(()=>{$("msg").textContent="Order not sent. Try again or WhatsApp 0313-2748260."}).finally(()=>{$("send").disabled=false})};
 /*m*/db.doc("menu/live").onSnapshot(d=>{const o=d.data()||{};liveData=o;sync(o,all);all.forEach((x,i)=>{const e=o[x.k]||{};x.base??=x.p;x.p=e.p??x.base;x.off=!!e.off;x.d=e.d||"";x.hide=!!e.hide;if(x.off||x.hide)delete C[i]});draw()});
 draw();
