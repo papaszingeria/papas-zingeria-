@@ -82,6 +82,7 @@ main{padding:12px;max-width:1000px;margin:0 auto}
 @media(max-width:430px){.photo,.photo span{width:68px}.photo span{height:68px}}
 .stb{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stb button{background:#06100a;border:3px solid #444;padding:22px 8px;font:bold 18px 'Courier New',monospace;letter-spacing:2px}.stb button.on{border-color:#ffc30b;box-shadow:0 0 12px #ffc30b}
 .num{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid #fff2}.num>b{font-size:24px;color:#ffc30b}
+.two-btn{display:grid;grid-template-columns:1fr 1fr;gap:10px}.over label{display:block;font-size:13px}.over label input{margin-top:4px}
 </style>
 <div id="loginpage"><div id="stage"><form id="login"><h1><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm-9 18a9 7 0 0 1 18 0z"/></svg><span>Admin <b>Login</b></span></h1>
 <label style="top:29%"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20v2l-10 6L2 7zm0 4.5 10 6 10-6V19H2z"/></svg><input id="em" type="email" placeholder="Email" aria-label="Email" autocomplete="username" required></label>
@@ -149,7 +150,7 @@ const prefix=x=>x.k.match(/^Deal \d+: /)?.[0]||"",short=x=>x.n.startsWith(prefix
 function card(x){const i=all.indexOf(x),e=live[x.k]||{},p=e.p??x.p;
 return`<div class="item"><div class="row"><button class="photo" data-photo="${i}"><span>${photos[photoId(x.k)]?`<img src="${esc(photos[photoId(x.k)])}" alt="">`:"＋"}</span>${photos[photoId(x.k)]?"Change picture":"Upload your picture"}</button><div class="info"><b>${esc(x.n)}</b><span class="price">Rs. ${esc(p)}</span>${e.d?`<small>${esc(e.d)}</small>`:""}</div>
 <div class="side"><button class="sw" role="switch" aria-checked="${!e.off}" aria-label="${esc(x.n)} available" data-off="${i}"><span>${e.off?"OFF":"ON"}</span><i></i></button><button data-edit="${i}">${edit===i?"✖ Close":"✏️ Edit"}</button></div></div>
-${edit===i?`<div class="edit"><label>Category<select id="ecat">${catList().filter(k=>ITEMS[k].includes(x)||ITEMS[k].some(y=>!live[y.k]?.hide)||(live["cat:"+k]?!live["cat:"+k].gone:!ITEMS[k].length)).map(k=>`<option ${ITEMS[k].includes(x)?"selected":""}>${esc(k)}</option>`).join("")}</select></label><label>Name<input id="en" data-i="${i}" maxlength="80" value="${esc(short(x))}"></label><label>Description<textarea id="ed" rows="2" maxlength="200">${esc(e.d)}</textarea></label><label>Price (Rs.)<input id="ep" type="number" min="1" value="${esc(p)}"></label>
+${edit===i?`<div class="edit"><label>Category<select id="ecat">${catList().filter(k=>ITEMS[k].includes(x)||ITEMS[k].some(y=>!live[y.k]?.hide)||(live["cat:"+k]?!live["cat:"+k].gone:!ITEMS[k].length)).map(k=>`<option value="${esc(k)}" ${ITEMS[k].includes(x)?"selected":""}>${esc(catName(k))}</option>`).join("")}</select></label><label>Name<input id="en" data-i="${i}" maxlength="80" value="${esc(short(x))}"></label><label>Description<textarea id="ed" rows="2" maxlength="200">${esc(e.d)}</textarea></label><label>Price (Rs.)<input id="ep" type="number" min="1" value="${esc(p)}"></label>
 <div class="acts"><button data-save="${i}">Save</button><button class="plain" data-edit="${i}">Cancel</button><button class="danger" data-del="${i}">Move to Trash</button></div></div>`:""}</div>`}
 const trash=()=>all.filter(x=>live[x.k]?.hide&&!live[x.k].gone),catOf=x=>Object.keys(ITEMS).find(c=>ITEMS[c].includes(x));
 const NEXT={new:["preparing","Accept, start cooking"],preparing:["ready","Ready"],ready:["completed","Completed"]};
@@ -174,13 +175,13 @@ if($("en")&&$("en").dataset.i==edit)["en","ep","ed","ecat"].forEach(i=>keep.push
 const on=x=>!live[x.k]?.hide;
 const cats=catList().filter(k=>{const g=live["cat:"+k];return ITEMS[k].some(on)||(g?!g.gone:!ITEMS[k].length)});
 if(!cats.includes(mcat))mcat=cats[0]||"Deals";
-const opts=cats.map(k=>`<option ${k==mcat?"selected":""}>${esc(k)}</option>`).join("");
-const catBox=`<div class="box"><h4><i>1</i>Category</h4><div class="form"><input id="nk" placeholder="New category name" maxlength="40"><button data-newcat="1">＋ Add category</button><select id="rc">${opts}</select><button class="red" data-delcat="1">Remove category</button></div></div>`;
+const opts=cats.map(k=>`<option value="${esc(k)}" ${k==mcat?"selected":""}>${esc(catName(k))}</option>`).join("");
+const catBox=`<div class="box"><h4><i>1</i>Category</h4><div class="form"><input id="nk" placeholder="New category name" maxlength="40"><button data-newcat="1">＋ Add category</button><select id="rc" class="wide">${opts}</select><div class="wide two-btn"><button data-cedit="1">✏️ Edit</button><button class="red" data-delcat="1">Remove category</button></div></div></div>`;
 const newBox=`<div class="box"><h4><i>2</i>New product</h4><div class="form two"><select id="nc" class="wide" aria-label="Category">${opts}</select><input id="nn" placeholder="Item name" maxlength="80"><input id="np" type="number" placeholder="Price (Rs.)"><textarea id="nd" class="wide" rows="2" placeholder="Description (optional)" maxlength="200"></textarea><button class="wide" data-add="1">💾 Save product</button></div></div>`;
 const date=new Date(day).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
-$("view").innerHTML=`<section class="panel"><div class="bar"><h3>👨‍🍳 Manage Menu &amp; Deals</h3><span class="date">📅 Today: ${date}</span></div><div class="body">${view!="m"?catBox:""}${view!="c"?newBox:""}</div></section>
-<p class="hint">Press and hold a category, then drag to move it</p><div class="chips">${cats.map(k=>`<button data-c="${esc(k)}" class="${k==mcat?"on":""}"><img src="${IMG[k]||IMG.Burgeriya}" alt="">${esc(k)} (${ITEMS[k].filter(on).length})</button>`).join("")}</div>
-<section class="panel"><div class="bar"><h3>🏷️ ${esc(mcat)}</h3></div><div class="body">${(ITEMS[mcat]||[]).filter(on).map(card).join("")||"<p>No items yet.</p>"}</div></section>`;
+$("view").innerHTML=`<section class="panel"><div class="bar"><h3>👨‍🍳 ${view=="m"?"Menu Management":"Category Management"}</h3><span class="date">📅 Today: ${date}</span></div><div class="body">${view!="m"?catBox:""}${view!="c"?newBox:""}</div></section>
+<p class="hint">Press and hold a category, then drag to move it</p><div class="chips">${cats.map(k=>`<button data-c="${esc(k)}" class="${k==mcat?"on":""}"><img src="${esc(catPic(k))}" alt="">${esc(catName(k))} (${ITEMS[k].filter(on).length})</button>`).join("")}</div>
+<section class="panel"><div class="bar"><h3>🏷️ ${esc(catName(mcat))}</h3></div><div class="body">${(ITEMS[mcat]||[]).filter(on).map(card).join("")||"<p>No items yet.</p>"}</div></section>`;
 keep.forEach(([i,v])=>{if(v&&$(i))$(i).value=v});return}
 $("view").innerHTML=orders.filter(o=>NEXT[o.status]).map(o=>{
 const real=o.items.reduce((a,l)=>{const x=all.find(x=>(x.n==l.n||x.k==l.n)&&!live[x.k]?.gone);return a+(x?(live[x.k]?.p??x.p)*l.q:NaN)},0);
@@ -188,7 +189,17 @@ return`<div class="c"><b>#${o.id.slice(0,6).toUpperCase()} (${esc(o.status)})</b
 const STATUS={online:["ONLINE","#35ff6a"],offline:["OFFLINE","#a9a9a9"],busy:["BUSY","#ff9d1f"],updating:["UPDATING","#ff3b30"],repairing:["REPAIRING","#2f9bff"]};
 const curSt=()=>STATUS[live._status?.v]?live._status.v:"online";
 const write=o=>db.doc("menu/live").set(o,{merge:true}).catch(fail),save=(x,v)=>write({[x.k]:v});
-const clean=i=>$(i).value.replace(/[<>"]/g,"").trim(),findCat=n=>Object.keys(ITEMS).find(k=>k.toLowerCase()==n.toLowerCase());
+const clean=i=>$(i).value.replace(/[<>"]/g,"").trim(),findCat=n=>Object.keys(ITEMS).find(k=>[k,catName(k)].some(v=>v.toLowerCase()==n.toLowerCase()));
+const catName=k=>live["cat:"+k]?.title||k,catPic=k=>photos[photoId("cat:"+k)]||IMG[k]||IMG.Burgeriya;
+// edit category name and picture
+let cPic=null,cKey="";
+function editCat(k){cKey=k;cPic=null;document.querySelector(".over")?.remove();const o=document.createElement("div");o.className="over";
+o.innerHTML=`<div><h3 style="margin:0">Edit category</h3><label>Name<input id="cname" maxlength="40" value="${esc(catName(k))}"></label><img id="cprev" src="${esc(catPic(k))}" alt="" style="width:140px;height:140px;object-fit:cover;border-radius:12px;align-self:center;border:2px dashed #ffc30b"><label>Upload picture<input id="cfile" type="file" accept="image/*"></label>${photos[photoId("cat:"+k)]?'<button class="red" data-cpicrm="1">Use default picture</button>':""}<button data-csave="1">Save</button><button class="plain" data-close="1">Cancel</button></div>`;document.body.append(o);
+o.querySelector("#cfile").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement("canvas"),w=Math.min(300,im.width);c.width=w;c.height=Math.round(im.height*w/im.width);c.getContext("2d").drawImage(im,0,0,c.width,c.height);cPic=c.toDataURL("image/webp",.85);URL.revokeObjectURL(im.src);$("cprev").src=cPic};im.onerror=()=>alert("Could not open this picture");im.src=URL.createObjectURL(f)}}
+async function saveCat(){const k=cKey,t=clean("cname");if(!t)return alert("Enter a category name.");
+if(Object.keys(ITEMS).some(o=>o!==k&&!live["cat:"+o]?.gone&&[o,catName(o)].some(v=>v.toLowerCase()==t.toLowerCase())))return alert("A category with this name already exists.");
+const pic=cPic;document.querySelector(".over")?.remove();
+try{if(pic)await db.collection("media").doc(photoId("cat:"+k)).set({src:pic});await db.doc("menu/live").set({["cat:"+k]:{newcat:k,gone:false,title:t}},{merge:true});alert("Category saved.")}catch(e){fail(e);alert("Not saved: "+e.message)}}
 document.addEventListener("click",e=>{const d=e.target.dataset;
 if(d.v){view=d.v;stSel=null;$("app").classList.remove("open");document.activeElement.blur();draw();scrollTo(0,0)}
 if(d.s)db.doc("orders/"+d.id).update({status:d.s}).catch(fail);
@@ -200,15 +211,18 @@ if(d.jview)viewJob(d.jview);
 if(d.jdel)db.doc("applications/"+d.jdel).update({deleted:true}).catch(fail);
 if(d.jres)db.doc("applications/"+d.jres).update({deleted:false}).catch(fail);
 if(d.jpurge&&confirm("Permanently delete this application and its CV?")){const b=db.batch();b.delete(db.doc("applications/"+d.jpurge));b.delete(db.doc("cvs/"+d.jpurge));b.set(db.doc("counters/jobs"),{purged:firebase.firestore.FieldValue.increment(1)},{merge:true});b.commit().catch(fail)}
+if(d.cedit){const k=$("rc").value;document.activeElement.blur();if(k)editCat(k)}
+if(d.csave)saveCat();
+if(d.cpicrm){document.querySelector(".over")?.remove();db.collection("media").doc(photoId("cat:"+cKey)).delete().catch(fail)}
 if(d.c){mcat=d.c;edit=null;draw()}
 if(d.edit){edit=edit===+d.edit?null:+d.edit;draw()}
-if(d.newcat){const t=clean("nk");if(!t)return alert("Enter a category name.");const cat=findCat(t)||t;mcat=cat;write({["cat:"+cat]:{newcat:cat,gone:false}});$("nk").value="";draw();if($("nc"))$("nc").value=cat;alert(`${cat} category saved.`)}
-if(d.delcat){const cat=$("rc").value;if(!cat)return;if(!confirm(`${cat} category will be removed and all its items moved to Trash. Continue?`))return;const o={["cat:"+cat]:{newcat:cat,gone:true}};ITEMS[cat].forEach(x=>o[x.k]={hide:true});write(o);draw()}
+if(d.newcat){const t=clean("nk");if(!t)return alert("Enter a category name.");const cat=findCat(t)||t;mcat=cat;write({["cat:"+cat]:{newcat:cat,gone:false}});$("nk").value="";draw();if($("nc"))$("nc").value=cat;alert(`${catName(cat)} category saved.`)}
+if(d.delcat){const cat=$("rc").value;if(!cat)return;if(!confirm(`${catName(cat)} category will be removed and all its items moved to Trash. Continue?`))return;const o={["cat:"+cat]:{newcat:cat,gone:true}};ITEMS[cat].forEach(x=>o[x.k]={hide:true});write(o);draw()}
 if(d.add){const cat=$("nc").value,n=clean("nn"),p=+$("np").value,desc=$("nd").value.trim();
 if(!cat||!n||!(p>0))return alert("Category, item name and price are required.");
 if(all.some(x=>!live[x.k]?.gone&&[x.n,x.k].some(v=>v.toLowerCase()==n.toLowerCase())))return alert("This product already exists. If it was removed, restore it from Trash.");
 let key=n,j=2;while(all.some(x=>x.k==key))key=n+" #"+j++;
-mcat=cat;save({k:key},{p,cat,d:desc,hide:false,name:key==n?"":n});$("nn").value=$("np").value=$("nd").value="";draw();alert(`${n} is now live in ${cat}`)}
+mcat=cat;save({k:key},{p,cat,d:desc,hide:false,name:key==n?"":n});$("nn").value=$("np").value=$("nd").value="";draw();alert(`${n} is now live in ${catName(cat)}`)}
 if(d.del){const x=all[d.del];if(!confirm(`Move ${x.n} to Trash? It will be removed from the website.`))return;const o={[x.k]:{hide:true}};edit=null;
 if(ITEMS[mcat].filter(y=>!live[y.k]?.hide).length==1)o["cat:"+mcat]={newcat:mcat,gone:true};write(o)}
 if(d.pick){const k=all[d.pick].k;e.target.checked?sel.add(k):sel.delete(k);draw()}
@@ -238,4 +252,4 @@ document.addEventListener("click",e=>{if(dragged&&e.target.closest(".chips")){e.
 setInterval(()=>{if(!auth.currentUser||!orders.some(o=>o.status=="new")){level=tick=0;return}level=Math.min(1,level+.1);beep(level);if(++tick%5==0)notify()},3000);
 setInterval(()=>{if(view=="k"&&auth.currentUser)draw()},60000);
 </script>
-<script src="media.js?v=5"></script>
+<script src="media.js?v=6"></script>

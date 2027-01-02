@@ -17,7 +17,7 @@ const close=()=>document.querySelector(".over")?.remove();
 function over(html){close();const o=document.createElement("div");o.className="over";o.innerHTML=`<div>${html}<button class="plain" data-close="1">Cancel</button></div>`;document.body.append(o)}
 function photo(key,cam){const f=document.createElement("input");f.type="file";f.accept="image/*";if(cam)f.capture="environment";
 f.onchange=()=>{if(f.files[0])shrink(f.files[0],500,90000).then(src=>db.collection("media").doc(photoId(key)).set({src})).then(()=>alert("Picture saved.")).catch(fail)};f.click()}
-function dishes(id){over(`<h3 style="margin:0">Choose a dish for this banner</h3><button class="red" data-dish="" data-b="${id}">No link</button>`+catList().map(c=>{const l=ITEMS[c].filter(x=>!live[x.k]?.hide);return l.length?`<h4>${esc(c)}</h4>`+l.map(x=>`<button class="dish" data-dish="${all.indexOf(x)}" data-b="${id}">${esc(x.n)} (Rs. ${esc(live[x.k]?.p??x.p)})</button>`).join(""):""}).join(""))}
+function dishes(id){over(`<h3 style="margin:0">Choose a dish for this banner</h3><button class="red" data-dish="" data-b="${id}">No link</button>`+catList().map(c=>{const l=ITEMS[c].filter(x=>!live[x.k]?.hide);return l.length?`<h4>${esc(catName(c))}</h4>`+l.map(x=>`<button class="dish" data-dish="${all.indexOf(x)}" data-b="${id}">${esc(x.n)} (Rs. ${esc(live[x.k]?.p??x.p)})</button>`).join(""):""}).join(""))}
 document.addEventListener("click",e=>{
 const u=e.target.closest("[data-photo],[data-pfrom],[data-prm],[data-link],[data-dish],[data-lsave],[data-close]");
 if(u){const g=u.dataset;
