@@ -81,6 +81,7 @@ main{padding:12px;max-width:1000px;margin:0 auto}
 .over button{flex:none}.over h4{margin:10px 0 0;color:#ffc30b}.over .dish{background:#fff1;color:#fff;text-align:left;font-weight:500}
 @media(max-width:430px){.photo,.photo span{width:68px}.photo span{height:68px}}
 .stb{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stb button{background:#06100a;border:3px solid #444;padding:22px 8px;font:bold 18px 'Courier New',monospace;letter-spacing:2px}.stb button.on{border-color:#ffc30b;box-shadow:0 0 12px #ffc30b}
+.num{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid #fff2}.num>b{font-size:24px;color:#ffc30b}
 </style>
 <div id="loginpage"><div id="stage"><form id="login"><h1><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm-9 18a9 7 0 0 1 18 0z"/></svg><span>Admin <b>Login</b></span></h1>
 <label style="top:29%"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20v2l-10 6L2 7zm0 4.5 10 6 10-6V19H2z"/></svg><input id="em" type="email" placeholder="Email" aria-label="Email" autocomplete="username" required></label>
@@ -103,7 +104,7 @@ const baseSync=sync;sync=(live,all)=>{ORDER=live._order?.cats||[];baseSync(live,
 </script><script>
 const $=i=>document.getElementById(i),auth=firebase.auth(),all=Object.values(ITEMS).flat();
 const esc=t=>String(t??"").replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
-let edit=null,sel=new Set(),mcat="Deals",orders=[],live={},view="h",ac,stop=[],first=true,day=0,sound=true,stSel=null,photos={},drag=null;
+let edit=null,sel=new Set(),mcat="Deals",orders=[],live={},view="h",ac,stop=[],first=true,day=0,sound=true,stSel=null,stats={},ready=false,photos={},drag=null;
 try{sound=localStorage.getItem("sound")!="0"}catch{}
 const fail=e=>$("err").textContent="Error: "+e.message;
 $("login").onsubmit=e=>{e.preventDefault();auth.signInWithEmailAndPassword($("em").value,$("pw").value).catch(fail)};
@@ -120,9 +121,16 @@ function notify(){if(!sound||window.Notification?.permission!=="granted")return;
 let level=0,tick=0;
 function beep(v=1){if(!ac||!sound)return;ac.resume();const g=ac.createGain();g.gain.value=v;g.connect(ac.destination);for(let i=0;i<3;i++){const o=ac.createOscillator();o.type="square";o.frequency.value=880;o.connect(g);o.start(ac.currentTime+i*.4);o.stop(ac.currentTime+i*.4+.25)}}
 const dayStart=()=>{const d=new Date();if(d.getHours()<15)d.setDate(d.getDate()-1);d.setHours(15,0,0,0);return d};
-function listen(){stop.forEach(f=>f());first=true;orders=[];const d=dayStart();day=+d;
+async function publish(){if(!auth.currentUser||!ready)return;
+try{const q=await db.collection("presence").where("at",">=",new Date(Date.now()-150000)).get(),c=await db.doc("counters/visitors").get();stats.live=q.docs.length;stats.total=c.data()?.total||0;stats.err=false}catch{stats={err:true}}
+stats.orders=orders.filter(o=>o.status!="rejected").length;
+const out={orders:stats.orders,at:firebase.firestore.FieldValue.serverTimestamp()};if(!stats.err){out.live=stats.live;out.total=stats.total}
+db.doc("menu/stats").set(out).catch(fail);if(view=="s")draw()}
+setInterval(publish,60000);
+const tidy=()=>db.collection("presence").where("at","<",new Date(Date.now()-864e5)).limit(200).get().then(q=>q.docs.forEach(x=>x.ref.delete())).catch(()=>{});
+function listen(){stop.forEach(f=>f());first=true;orders=[];ready=false;tidy();const d=dayStart();day=+d;
 stop=[db.collection("media").onSnapshot(s=>{photos={};s.docs.forEach(x=>{const v=x.data().src;if(x.id.startsWith("p_")&&v?.startsWith("data:image/"))photos[x.id]=v});draw()},fail),
-db.collection("orders").where("at",">=",d).orderBy("at").onSnapshot(s=>{if(!first&&s.docChanges().some(c=>c.type=="added")){level=0;beep(.1);notify()}first=false;orders=s.docs.map(x=>({id:x.id,...x.data()}));draw()},fail),
+db.collection("orders").where("at",">=",d).orderBy("at").onSnapshot(s=>{if(!first&&s.docChanges().some(c=>c.type=="added")){level=0;beep(.1);notify()}first=false;orders=s.docs.map(x=>({id:x.id,...x.data()}));ready=true;publish();draw()},fail),
 db.doc("menu/live").onSnapshot(s=>{live=s.data()||{};const st=STATUS[s.data()?._status?.v]||STATUS.online;$("s4").textContent=$("navst").textContent=st[0][0]+st[0].slice(1).toLowerCase();$("navst").style.color=st[1];sync(live,all);draw()},e=>{$("s4").textContent="Error";fail(e)})]}
 auth.onAuthStateChanged(u=>{$("app").hidden=!u;$("loginpage").hidden=!!u;$("whobox").hidden=true;$("whoem").textContent=u?.email||"";if(!u){stop.forEach(f=>f());stop=[];return}$("err").textContent="";listen();draw()});
 setInterval(()=>{if(auth.currentUser&&+dayStart()!=day)listen()},60000);
@@ -140,7 +148,8 @@ $("s1").textContent=orders.length;$("s2").textContent=done.length;$("s3").textCo
 $("nb").textContent=$("nb2").textContent=orders.filter(o=>o.status=="new").length||"";
 document.querySelectorAll("nav [data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v==view));
 $("stats").hidden=view!="h";if(view=="s"){const sel2=stSel||curSt(),c=STATUS[curSt()];
-$("view").innerHTML=`<section class="panel"><div class="bar"><h3>Website Status</h3></div><div class="body"><p style="text-align:center">Customers see now: <b style="color:${c[1]}">● ${c[0]}</b></p><div class="stb">${Object.entries(STATUS).map(([k,[t,col]])=>`<button data-st="${k}" class="${k==sel2?"on":""}" style="color:${col}">● ${t}</button>`).join("")}</div><div class="acts"><button data-stsave="1" style="flex:1">Save</button></div></div></section>`;return}
+$("view").innerHTML=`<section class="panel"><div class="bar"><h3>Website Status</h3></div><div class="body"><p style="text-align:center">Customers see now: <b style="color:${c[1]}">● ${c[0]}</b></p><div class="stb">${Object.entries(STATUS).map(([k,[t,col]])=>`<button data-st="${k}" class="${k==sel2?"on":""}" style="color:${col}">● ${t}</button>`).join("")}</div><div class="acts"><button data-stsave="1" style="flex:1">Save</button></div></div></section>
+${[["visitors","Visitors",[["Live visitors",stats.live],["Total visitors",stats.total]]],["orders","Today Order",[["Today order received",stats.orders]]]].map(([key,title,rows])=>{const on=live._status?.[key]!==false;return`<section class="panel"><div class="bar"><h3>${title}</h3></div><div class="body">${rows.map(([n,v])=>`<div class="num"><span>${n}</span><b>${v??"—"}</b></div>`).join("")}${key=="visitors"&&stats.err?'<p style="color:#ff8f7a">Visitor counting is off: publish the new Firestore rules.</p>':""}<div class="num"><span>Show on website</span><button class="sw" role="switch" aria-checked="${on}" data-show="${key}"><span>${on?"ON":"OFF"}</span><i></i></button></div></div></section>`}).join("")}<p style="text-align:center;opacity:.7;font-size:13px">Counted automatically. Keep this panel open so the website stays up to date.</p>`;return}
 if(view=="b")return;
 if(view=="t"){const t=trash();for(const k of sel)if(!t.some(x=>x.k==k))sel.delete(k);const off=sel.size?"":"disabled";
 $("view").innerHTML=`<h3>Trash 🗑️ (${t.length})</h3>`+(t.length?`<button data-all="1">Select all</button><button data-none="1">Unselect all</button>`+t.map(x=>`<label class="item pick"><input type="checkbox" data-pick="${all.indexOf(x)}" ${sel.has(x.k)?"checked":""}><span class="info"><b>${esc(x.n)}</b><span class="price">Rs. ${esc(live[x.k].p??x.p)}</span></span></label>`).join("")+`<button data-restore="1" ${off}>Restore</button><button data-purge="1" ${off}>Permanently Delete</button>`:"<p>Trash is empty.</p>");return}
@@ -161,7 +170,7 @@ keep.forEach(([i,v])=>{if(v&&$(i))$(i).value=v});return}
 $("view").innerHTML=orders.filter(o=>NEXT[o.status]).map(o=>{
 const real=o.items.reduce((a,l)=>{const x=all.find(x=>(x.n==l.n||x.k==l.n)&&!live[x.k]?.gone);return a+(x?(live[x.k]?.p??x.p)*l.q:NaN)},0);
 return`<div class="c"><b>#${o.id.slice(0,6).toUpperCase()} (${esc(o.status)})</b> ${o.at?Math.max(0,Math.floor((Date.now()-o.at.toMillis())/60000)):0} min<br>${o.items.map(l=>`<b>${esc(l.q)} x ${esc(l.n)}</b>`).join("<br>")}<br>${esc(o.note)}<br>${esc(o.type)}: ${esc(o.name)}, ${esc(o.phone)} ${esc(o.addr)}<br>Rs. ${esc(o.total)}${real!==o.total?` ⚠️ Menu price is Rs. ${real}, please check`:""}<br><button data-id="${o.id}" data-s="${NEXT[o.status][0]}">${NEXT[o.status][1]}</button>${o.status=="new"?`<button data-id="${o.id}" data-s="rejected">Reject</button>`:""}</div>`}).join("")||"<p>No pending orders.</p>"}
-const STATUS={online:["ONLINE","#35ff6a"],offline:["OFFLINE","#a9a9a9"],busy:["BUSY","#ff9d1f"],updating:["UPDATING","#ff3b30"]};
+const STATUS={online:["ONLINE","#35ff6a"],offline:["OFFLINE","#a9a9a9"],busy:["BUSY","#ff9d1f"],updating:["UPDATING","#ff3b30"],repairing:["REPAIRING","#2f9bff"]};
 const curSt=()=>STATUS[live._status?.v]?live._status.v:"online";
 const write=o=>db.doc("menu/live").set(o,{merge:true}).catch(fail),save=(x,v)=>write({[x.k]:v});
 const clean=i=>$(i).value.replace(/[<>"]/g,"").trim(),findCat=n=>Object.keys(ITEMS).find(k=>k.toLowerCase()==n.toLowerCase());
@@ -171,6 +180,7 @@ if(d.s)db.doc("orders/"+d.id).update({status:d.s}).catch(fail);
 if(d.c||d.newcat||d.delcat||d.add||d.del||d.save||d.edit||d.off)document.activeElement.blur();
 if(d.st){stSel=d.st;draw()}
 if(d.stsave){const v=stSel||curSt();db.doc("menu/live").set({_status:{v}},{merge:true}).then(()=>{stSel=null;draw();alert("Saved. Customers now see "+STATUS[v][0])}).catch(fail)}
+if(d.show){db.doc("menu/live").set({_status:{[d.show]:live._status?.[d.show]===false}},{merge:true}).catch(fail)}
 if(d.c){mcat=d.c;edit=null;draw()}
 if(d.edit){edit=edit===+d.edit?null:+d.edit;draw()}
 if(d.newcat){const t=clean("nk");if(!t)return alert("Enter a category name.");const cat=findCat(t)||t;mcat=cat;write({["cat:"+cat]:{newcat:cat,gone:false}});$("nk").value="";draw();if($("nc"))$("nc").value=cat;alert(`${cat} category saved.`)}
