@@ -40,6 +40,18 @@ input,textarea,select{width:100%;margin:5px 0;padding:11px;font:inherit;border:0
 footer{position:relative;margin:22px -8px 0;container-type:inline-size}footer>img{display:block;width:100%;border-radius:10px}
 footer a{position:absolute;aspect-ratio:1;border-radius:50%;cursor:pointer}footer a:active{box-shadow:0 0 0 2px #fff}
 .wa{display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#4df07f,#0f9d3c);border:.5cqw solid #ffb627;color:#fff;font-size:5.4cqw;text-decoration:none;box-shadow:0 0 1.5cqw #ffb627aa}
+/* desktop / laptop, and "Desktop site" on a phone */
+@media(min-width:800px){
+body{font-size:15px;padding-bottom:110px}
+main,header,#page{max-width:1200px}main{padding:0 24px}#drop{max-width:700px}
+header{max-width:none;padding-left:max(24px,calc(50% - 576px));padding-right:max(24px,calc(50% - 576px))}header img{height:84px}
+#ban{max-width:700px;margin:12px auto 0}
+nav{flex-wrap:wrap;justify-content:center;gap:10px;position:static;overflow:visible}nav button{flex:0 0 100px;font-size:13px}
+h2{font-size:34px}
+#list{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}.r>span{font-size:15px}.r{padding:0 10px 12px;gap:8px}
+footer{max-width:960px;margin:36px auto 0}
+#bar{max-width:760px;padding:12px 16px 12px 22px}
+}
 </style>
 <header><button id="menu" data-h="cats" aria-label="Menu">☰</button><img id="logo" alt="Papa’s Zingeria"><button id="cartbtn" data-go aria-label="Cart">🛒<span id="count">0</span></button></header>
 <div id="drop" hidden></div><div id="page" hidden></div>
