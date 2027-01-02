@@ -91,7 +91,7 @@ footer{max-width:960px;margin:36px auto 0}
 let ORDER=[];
 const catList=()=>{const r=k=>{const i=ORDER.indexOf(k);return i<0?1e9:i};return Object.keys(ITEMS).sort((a,b)=>r(a)-r(b))};
 const photoId=k=>"p_"+encodeURIComponent(k);
-const baseSync=sync;sync=(live,all)=>{ORDER=live._order?.cats||[];baseSync(live,all)};
+const baseSync=sync;sync=(live,all)=>{ORDER=live._order?.cats||[];baseSync(live,all);for(const x of all){const to=live[x.k]?.move;if(!to)continue;const from=Object.keys(ITEMS).find(k=>ITEMS[k].includes(x));if(from===to)continue;if(from)ITEMS[from].splice(ITEMS[from].indexOf(x),1);(ITEMS[to]??=[]).push(x)}};
 </script>
 <script>
 const $=i=>document.getElementById(i),C={};

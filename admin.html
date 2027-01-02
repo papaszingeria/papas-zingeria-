@@ -100,7 +100,7 @@ main{padding:12px;max-width:1000px;margin:0 auto}
 let ORDER=[];
 const catList=()=>{const r=k=>{const i=ORDER.indexOf(k);return i<0?1e9:i};return Object.keys(ITEMS).sort((a,b)=>r(a)-r(b))};
 const photoId=k=>"p_"+encodeURIComponent(k);
-const baseSync=sync;sync=(live,all)=>{ORDER=live._order?.cats||[];baseSync(live,all)};
+const baseSync=sync;sync=(live,all)=>{ORDER=live._order?.cats||[];baseSync(live,all);for(const x of all){const to=live[x.k]?.move;if(!to)continue;const from=Object.keys(ITEMS).find(k=>ITEMS[k].includes(x));if(from===to)continue;if(from)ITEMS[from].splice(ITEMS[from].indexOf(x),1);(ITEMS[to]??=[]).push(x)}};
 </script><script>
 const $=i=>document.getElementById(i),auth=firebase.auth(),all=Object.values(ITEMS).flat();
 const esc=t=>String(t??"").replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
@@ -124,7 +124,7 @@ const dayStart=()=>{const d=new Date();if(d.getHours()<15)d.setDate(d.getDate()-
 async function publish(){if(!auth.currentUser||!ready)return;
 try{const q=await db.collection("presence").where("at",">=",new Date(Date.now()-150000)).get(),c=await db.doc("counters/visitors").get();stats.live=q.docs.length;stats.total=c.data()?.total||0;stats.err=false}catch{stats={err:true}}
 stats.orders=orders.filter(o=>o.status!="rejected").length;
-const out={orders:stats.orders,at:firebase.firestore.FieldValue.serverTimestamp()};if(!stats.err){out.live=stats.live;out.total=stats.total}
+const out={at:firebase.firestore.FieldValue.serverTimestamp()},show=live._status||{};if(show.orders!==false)out.orders=stats.orders;if(!stats.err&&show.visitors!==false){out.live=stats.live;out.total=stats.total}
 db.doc("menu/stats").set(out).catch(fail);if(view=="s")draw()}
 setInterval(publish,60000);
 const tidy=()=>db.collection("presence").where("at","<",new Date(Date.now()-864e5)).limit(200).get().then(q=>q.docs.forEach(x=>x.ref.delete())).catch(()=>{});
@@ -138,7 +138,7 @@ const prefix=x=>x.k.match(/^Deal \d+: /)?.[0]||"",short=x=>x.n.startsWith(prefix
 function card(x){const i=all.indexOf(x),e=live[x.k]||{},p=e.p??x.p;
 return`<div class="item"><div class="row"><button class="photo" data-photo="${i}"><span>${photos[photoId(x.k)]?`<img src="${esc(photos[photoId(x.k)])}" alt="">`:"＋"}</span>${photos[photoId(x.k)]?"Change picture":"Upload your picture"}</button><div class="info"><b>${esc(x.n)}</b><span class="price">Rs. ${esc(p)}</span>${e.d?`<small>${esc(e.d)}</small>`:""}</div>
 <div class="side"><button class="sw" role="switch" aria-checked="${!e.off}" aria-label="${esc(x.n)} available" data-off="${i}"><span>${e.off?"OFF":"ON"}</span><i></i></button><button data-edit="${i}">${edit===i?"✖ Close":"✏️ Edit"}</button></div></div>
-${edit===i?`<div class="edit"><label>Name<input id="en" data-i="${i}" maxlength="80" value="${esc(short(x))}"></label><label>Description<textarea id="ed" rows="2" maxlength="200">${esc(e.d)}</textarea></label><label>Price (Rs.)<input id="ep" type="number" min="1" value="${esc(p)}"></label>
+${edit===i?`<div class="edit"><label>Category<select id="ecat">${catList().filter(k=>ITEMS[k].includes(x)||ITEMS[k].some(y=>!live[y.k]?.hide)||(live["cat:"+k]?!live["cat:"+k].gone:!ITEMS[k].length)).map(k=>`<option ${ITEMS[k].includes(x)?"selected":""}>${esc(k)}</option>`).join("")}</select></label><label>Name<input id="en" data-i="${i}" maxlength="80" value="${esc(short(x))}"></label><label>Description<textarea id="ed" rows="2" maxlength="200">${esc(e.d)}</textarea></label><label>Price (Rs.)<input id="ep" type="number" min="1" value="${esc(p)}"></label>
 <div class="acts"><button data-save="${i}">Save</button><button class="plain" data-edit="${i}">Cancel</button><button class="danger" data-del="${i}">Move to Trash</button></div></div>`:""}</div>`}
 const trash=()=>all.filter(x=>live[x.k]?.hide&&!live[x.k].gone),catOf=x=>Object.keys(ITEMS).find(c=>ITEMS[c].includes(x));
 const NEXT={new:["preparing","Accept, start cooking"],preparing:["ready","Ready"],ready:["completed","Completed"]};
@@ -149,13 +149,14 @@ $("nb").textContent=$("nb2").textContent=orders.filter(o=>o.status=="new").lengt
 document.querySelectorAll("nav [data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v==view));
 $("stats").hidden=view!="h";if(view=="s"){const sel2=stSel||curSt(),c=STATUS[curSt()];
 $("view").innerHTML=`<section class="panel"><div class="bar"><h3>Website Status</h3></div><div class="body"><p style="text-align:center">Customers see now: <b style="color:${c[1]}">● ${c[0]}</b></p><div class="stb">${Object.entries(STATUS).map(([k,[t,col]])=>`<button data-st="${k}" class="${k==sel2?"on":""}" style="color:${col}">● ${t}</button>`).join("")}</div><div class="acts"><button data-stsave="1" style="flex:1">Save</button></div></div></section>
-${[["visitors","Visitors",[["Live visitors",stats.live],["Total visitors",stats.total]]],["orders","Today Order",[["Today order received",stats.orders]]]].map(([key,title,rows])=>{const on=live._status?.[key]!==false;return`<section class="panel"><div class="bar"><h3>${title}</h3></div><div class="body">${rows.map(([n,v])=>`<div class="num"><span>${n}</span><b>${v??"—"}</b></div>`).join("")}${key=="visitors"&&stats.err?'<p style="color:#ff8f7a">Visitor counting is off: publish the new Firestore rules.</p>':""}<div class="num"><span>Show on website</span><button class="sw" role="switch" aria-checked="${on}" data-show="${key}"><span>${on?"ON":"OFF"}</span><i></i></button></div></div></section>`}).join("")}<p style="text-align:center;opacity:.7;font-size:13px">Counted automatically. Keep this panel open so the website stays up to date.</p>`;return}
+<section class="panel"><div class="bar"><h3>Real Numbers (only admin)</h3></div><div class="body">${[["Live visitors",stats.live],["Total visitors",stats.total],["Today orders",stats.orders]].map(([n,v])=>`<div class="num"><span>${n}</span><b>${v??"—"}</b></div>`).join("")}${stats.err?'<p style="color:#ff8f7a">Visitor counting is off: publish the new Firestore rules.</p>':""}</div></section>
+<section class="panel"><div class="bar"><h3>Show on website</h3></div><div class="body">${[["visitors","Visitors"],["orders","Today Order"]].map(([key,title])=>{const on=live._status?.[key]!==false;return`<div class="num"><span>${title}</span><button class="sw" role="switch" aria-checked="${on}" data-show="${key}"><span>${on?"ON":"OFF"}</span><i></i></button></div>`}).join("")}<p style="opacity:.7;font-size:13px">OFF means only you can see these numbers.</p></div></section>`;return}
 if(view=="b")return;
 if(view=="t"){const t=trash();for(const k of sel)if(!t.some(x=>x.k==k))sel.delete(k);const off=sel.size?"":"disabled";
 $("view").innerHTML=`<h3>Trash 🗑️ (${t.length})</h3>`+(t.length?`<button data-all="1">Select all</button><button data-none="1">Unselect all</button>`+t.map(x=>`<label class="item pick"><input type="checkbox" data-pick="${all.indexOf(x)}" ${sel.has(x.k)?"checked":""}><span class="info"><b>${esc(x.n)}</b><span class="price">Rs. ${esc(live[x.k].p??x.p)}</span></span></label>`).join("")+`<button data-restore="1" ${off}>Restore</button><button data-purge="1" ${off}>Permanently Delete</button>`:"<p>Trash is empty.</p>");return}
 if("hmc".includes(view)){if(drag)return;if($("view").contains(document.activeElement)&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
 const keep=["nk","nc","nn","np","nd","rc"].map(i=>[i,$(i)?.value]);
-if($("en")&&$("en").dataset.i==edit)["en","ep","ed"].forEach(i=>keep.push([i,$(i).value]));
+if($("en")&&$("en").dataset.i==edit)["en","ep","ed","ecat"].forEach(i=>keep.push([i,$(i).value]));
 const on=x=>!live[x.k]?.hide;
 const cats=catList().filter(k=>{const g=live["cat:"+k];return ITEMS[k].some(on)||(g?!g.gone:!ITEMS[k].length)});
 if(!cats.includes(mcat))mcat=cats[0]||"Deals";
@@ -180,7 +181,7 @@ if(d.s)db.doc("orders/"+d.id).update({status:d.s}).catch(fail);
 if(d.c||d.newcat||d.delcat||d.add||d.del||d.save||d.edit||d.off)document.activeElement.blur();
 if(d.st){stSel=d.st;draw()}
 if(d.stsave){const v=stSel||curSt();db.doc("menu/live").set({_status:{v}},{merge:true}).then(()=>{stSel=null;draw();alert("Saved. Customers now see "+STATUS[v][0])}).catch(fail)}
-if(d.show){db.doc("menu/live").set({_status:{[d.show]:live._status?.[d.show]===false}},{merge:true}).catch(fail)}
+if(d.show){db.doc("menu/live").set({_status:{[d.show]:live._status?.[d.show]===false}},{merge:true}).then(publish).catch(fail)}
 if(d.c){mcat=d.c;edit=null;draw()}
 if(d.edit){edit=edit===+d.edit?null:+d.edit;draw()}
 if(d.newcat){const t=clean("nk");if(!t)return alert("Enter a category name.");const cat=findCat(t)||t;mcat=cat;write({["cat:"+cat]:{newcat:cat,gone:false}});$("nk").value="";draw();if($("nc"))$("nc").value=cat;alert(`${cat} category saved.`)}
@@ -202,7 +203,7 @@ if(d.yes){const o={};trash().filter(x=>sel.has(x.k)).forEach(x=>{o[x.k]={hide:tr
 if(d.save){const x=all[d.save],t=clean("en"),p=+$("ep").value,desc=$("ed").value.trim(),n=prefix(x)+t;
 if(!t||!(p>0))return alert("Name and price are required.");
 if(all.some(y=>y!==x&&!live[y.k]?.gone&&[y.n,y.k].some(v=>v.toLowerCase()==n.toLowerCase())))return alert("A product with this name already exists.");
-save(x,{name:n==x.k?"":n,p,d:desc});edit=null;draw()}
+const to=$("ecat").value,v={name:n==x.k?"":n,p,d:desc};if(to&&to!==catOf(x)){write({[x.k]:{...v,move:to},["cat:"+to]:{newcat:to,gone:false}});mcat=to}else save(x,v);edit=null;draw()}
 if(d.off){const x=all[d.off];save(x,{off:!live[x.k]?.off})}});
 let hold,from,dragged=false;
 document.addEventListener("pointerdown",e=>{const c=e.target.closest(".chips [data-c]");if(!c)return;from=[e.clientX,e.clientY];clearTimeout(hold);hold=setTimeout(()=>{drag=c;c.classList.add("drag");navigator.vibrate?.(40)},350)});
