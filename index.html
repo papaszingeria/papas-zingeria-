@@ -57,8 +57,8 @@ footer{max-width:960px;margin:36px auto 0}
 #lcd .side{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}#lcd .side i{color:#ffc814;font-size:18px;border:1.5px solid #ffc814;border-radius:9px;padding:5px 7px}
 #lcd small{font-size:9px;font-weight:800;line-height:1.15}#lcd .side small{margin-top:4px}#lcd .side b{font-size:21px;color:#ffc814;line-height:1.2}#lcd .side b#vtot{color:#fff;font-size:18px}
 #lcd .mid{flex:0 0 56%;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:0 4px}#lcd .side+.mid{border-left:1px solid #ffc81488}#lcd .mid:has(+.side){border-right:1px solid #ffc81488}
-.state{display:flex;align-items:center;justify-content:center;gap:6px;color:#777}.state em{flex:none;width:16px;height:16px;border-radius:50%;background:currentColor;box-shadow:0 0 9px currentColor}
-#lcdt{font:400 21px 'Lilita One',sans-serif;letter-spacing:1px;border:2px solid currentColor;border-radius:99px;padding:0 10px;box-shadow:0 0 9px currentColor,inset 0 0 6px currentColor;text-shadow:0 0 8px currentColor}
+.state{display:flex;align-items:center;justify-content:center;gap:6px;color:#777}.state em{flex:none;width:14px;height:14px;border-radius:50%;background:currentColor}
+#lcdt{font:800 20px Nunito,sans-serif;letter-spacing:2px;border:2px solid currentColor;border-radius:99px;padding:1px 14px}
 .ord{display:flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid #e0141c;border-radius:99px;padding:3px 6px;box-shadow:0 0 7px #e0141c88}.ord i{color:#ffc814;font-size:15px}.ord b{color:#ffc814;font-size:20px;border-left:1px solid #ffc814;padding-left:7px}
 #lcd [hidden]{display:none}#lcd .side[hidden]+.mid{border-left:0}#lcd .mid:has(+.side[hidden]){border-right:0}
 @media(max-width:350px){#lcdt{font-size:17px}.ord small{font-size:8px}}
@@ -75,6 +75,7 @@ footer{max-width:960px;margin:36px auto 0}
 .acall{display:block;max-width:300px;margin:0 auto;text-align:center;text-decoration:none;background:linear-gradient(#ffe04a,#ffb400);color:#1a0b00;border-radius:99px;padding:14px;font-size:19px;font-weight:800;box-shadow:0 0 12px #ffb40099}
 .cvbox{max-width:520px;margin:0 auto;background:#24130d;border:2px solid #ffc814;border-radius:18px;padding:14px}.cvback{background:#fff2;color:#fff}
 .file{display:block;border:2px dashed #ffc814;border-radius:10px;padding:10px;margin:6px 0}#jm{color:#ffc814}
+#win{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 </style>
 <header><button id="menu" data-h="cats" aria-label="Menu">☰</button><img id="logo" alt="Papa’s Zingeria"><button id="cartbtn" data-go aria-label="Cart">🛒<span id="count">0</span></button></header>
 <div id="lcd" role="status"><span class="tag">WEBSITE STATUS</span>
@@ -218,4 +219,4 @@ $("page").hidden=true;
 if(!ITEMS[m]?.some(x=>!x.hide)){$("page").innerHTML=`<h2>${m}</h2><p>Coming soon.</p>`;$("page").hidden=false;return}
 cat=m;chosen=true;draw();$("head").scrollIntoView({block:"center"})});
 </script>
-<script src="banner.js?v=5"></script>
+<script src="banner.js?v=6"></script>
